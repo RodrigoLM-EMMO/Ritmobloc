@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#090b18">
 <style>html{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Tetris Rítmico</title>
+<title>Ritmobloc</title>
 </head>
 <body>
 <style>
@@ -90,6 +90,22 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .big-btn small{display:block;font-family:var(--font-body);font-weight:500;font-size:.74rem;color:var(--muted);letter-spacing:0;margin-top:2px}
 .big-btn.daily{border-color:var(--gold);color:var(--gold);margin-top:10px}
 #ovDaily{color:var(--gold);margin:0 0 6px}
+.rk{display:flex;flex-wrap:wrap;gap:6px}
+.rk input{flex:1 1 120px;min-width:0;border-radius:12px;border:1px solid var(--btn-border);background:var(--btn);color:var(--btn-fg);padding:10px 12px;
+  font-family:var(--font-body);font-weight:700;font-size:1rem;-webkit-user-select:text;user-select:text}
+.rk input::placeholder{color:var(--muted);font-weight:500}
+.rk input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.mini{border-radius:12px;border:1px solid var(--accent);background:var(--btn);color:var(--accent);padding:10px 14px;font-family:var(--font-display);font-size:.95rem}
+.hint{font-size:.78rem;color:var(--muted);margin:6px 0 0}
+.top{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.top li{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:5px 10px;border-radius:9px;background:var(--btn);font-variant-numeric:tabular-nums}
+.top li.me{background:var(--gold-bg);box-shadow:inset 0 0 0 1px var(--gold)}
+.top li .pos{font-family:var(--font-display);color:var(--muted)}
+.top li:nth-child(1) .pos{color:var(--gold)}
+.top li .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top li .cc{font-family:var(--font-display);color:var(--accent)}
+.top li .pt{font-size:.8rem;color:var(--muted)}
+.top .msg{display:block;background:none;color:var(--muted);padding:6px 0;font-size:.9rem}
 .panel h1{color:var(--accent);text-shadow:0 0 18px rgba(57,230,255,.55),0 3px 0 #0a0d24;text-transform:uppercase;letter-spacing:.03em}
 .panel h1 span{color:var(--p8);text-shadow:0 0 18px rgba(255,95,174,.55),0 3px 0 #0a0d24}
 .rank{font-family:var(--font-display);font-size:1.5rem;color:var(--gold);text-shadow:0 0 16px rgba(255,210,63,.45);text-transform:uppercase;letter-spacing:.05em;margin:2px 0 4px}
@@ -262,7 +278,7 @@ kbd{font-family:var(--font-body);font-weight:700;font-size:.78rem;padding:2px 7p
 
 <div id="overlay">
   <div class="panel" id="ovMenu">
-    <h1>Tetris <span>Rítmico</span></h1>
+    <h1>Ritmo<span>bloc</span></h1>
     <p class="tag">Las piezas son figuras y silencios, y cada una ocupa lo que dura. Cada fila es un compás: si suma justo, suena y desaparece. Si se queda corta, se acumula.</p>
     <div class="lbl-sm">Ajuste rápido por curso</div>
     <div class="seg" id="cursoSeg"></div>
@@ -291,10 +307,17 @@ kbd{font-family:var(--font-body);font-weight:700;font-size:.78rem;padding:2px 7p
       <li>En el <b>reto del día</b> todo el mundo recibe las mismas piezas en el mismo orden, sin cambio de compás: gana quien más compases limpie.</li>
       <li>Las <b>ayudas</b> se pueden quitar una a una: sin rejilla ni anchura hay que calcular cuánto ocupa cada figura.</li>
     </ol>
+    <div class="lbl-sm">Ranking del grupo (opcional)</div>
+    <div class="rk">
+      <input id="rkAlias" maxlength="10" placeholder="Tu mote" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Mote">
+      <input id="rkGrupo" maxlength="8" placeholder="Código de grupo" autocomplete="off" spellcheck="false" aria-label="Código de grupo">
+      <button class="mini" id="btnTop" type="button">Clasificación</button>
+    </div>
+    <p class="hint">Usa un mote, nunca tu nombre real. Sin mote y código no se envía nada.</p>
     <div class="lbl-sm" id="achTitle">Logros</div>
     <div class="achs" id="achList"></div>
     <div class="best" id="menuBest"></div>
-    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Lenguaje Musical EMMO 2026 · v0.7</div>
+    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Lenguaje Musical EMMO 2026 · v0.9</div>
   </div>
 
   <div class="panel" id="ovPause" hidden>
@@ -316,9 +339,18 @@ kbd{font-family:var(--font-body);font-weight:700;font-size:.78rem;padding:2px 7p
       <div class="stat"><div class="v" id="ovStreak">0</div><div class="l">Mejor racha</div></div>
       <div class="stat"><div class="v" id="ovBest">0</div><div class="l">Récord</div></div>
     </div>
+    <div id="ovTop" hidden><div class="lbl-sm" id="ovTopTitle"></div><ol class="top" id="ovTopList"></ol></div>
     <div id="ovNew" hidden><div class="lbl-sm">Logros nuevos</div><div class="achs" id="ovNewList"></div></div>
     <button class="big-btn" id="btnAgain">Otra vez</button>
     <button class="big-btn ghost" id="btnMenu2">Menú</button>
+  </div>
+
+  <div class="panel" id="ovBoard" hidden>
+    <h2>Clasificación</h2>
+    <p class="tag" id="bdInfo"></p>
+    <div class="lbl-sm" id="bdT1"></div><ol class="top" id="bdL1"></ol>
+    <div class="lbl-sm" id="bdT2"></div><ol class="top" id="bdL2"></ol>
+    <button class="big-btn" id="btnBoardClose">Volver</button>
   </div>
 
   <div class="panel center" id="ovLevel" hidden>
@@ -1122,6 +1154,8 @@ function gameOver(){
     if (isBest){ prev = {c:G.cleared, s:G.score}; store(dk, prev); }
     od.textContent = 'Reto del día (' + G.level.id + ', ' + G.diff.label + '): ' + (isBest ? 'nueva mejor marca de hoy, ' : 'tu mejor marca de hoy es ') + prev.c + ' compases y ' + prev.s + ' puntos.';
   }
+  var tb = $('ovTop'); tb.hidden = !(RANK_URL && RK.alias && RK.grupo);
+  if (!tb.hidden){ $('ovTopTitle').textContent = 'Ranking ' + RK.grupo + ' · ' + tableName(G.daily); loadTop($('ovTopList'), G.daily, G.cleared > 0); }
   var rk = G.cleared >= 50 ? 'Leyenda' : G.cleared >= 35 ? 'Virtuoso' : G.cleared >= 20 ? 'Concertino' : G.cleared >= 10 ? 'Solista' : G.cleared >= 5 ? 'Músico' : 'Aprendiz';
   $('ovRank').innerHTML = '<small>Rango</small>' + rk;
   var nl = $('ovNewList'); nl.innerHTML = ''; G.newAch.forEach(function(a){ nl.appendChild(achChip(a, true)); });
@@ -1181,7 +1215,7 @@ function toast(msg){
 }
 
 /* ---------------- Overlays ---------------- */
-var overlay = $('overlay'), panels = ['ovMenu','ovPause','ovOver','ovLevel','ovHelp'];
+var overlay = $('overlay'), panels = ['ovMenu','ovPause','ovOver','ovLevel','ovHelp','ovBoard'];
 var helpReturn = null;
 function showOverlay(id){
   overlay.hidden = false;
@@ -1222,6 +1256,53 @@ function buildSegs(){
     dEl.appendChild(b);
   });
 }
+/* ---------------- Ranking (hoja de cálculo del profesor) ---------------- */
+var RANK_URL = 'https://script.google.com/macros/s/AKfycbx5WuLOFBFk5rSf61xn0An6kwKVGY-3EpXrb7QBWID0pkdLhqUb1nzD6rtnzFpMWUG6iA/exec';
+function cleanAlias(v){ return String(v || '').replace(/[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 10); }
+function cleanGrupo(v){ return cleanAlias(v).replace(/ /g, '').toUpperCase().slice(0, 8); }
+var RK = {alias:cleanAlias(load('alias', '')), grupo:cleanGrupo(load('grupo', ''))};
+function tableKey(daily){ return (daily ? 'D|' + today() + '|' : 'L|') + G.startLevel + '|' + G.diff.id; }
+function tableName(daily){ return (daily ? 'Reto del día' : 'Partida libre') + ' · ' + LEVELS[G.startLevel].id + ' · ' + G.diff.label; }
+function rankCall(params, cb){
+  var q = Object.keys(params).map(function(k){ return k + '=' + encodeURIComponent(params[k]); }).join('&'), done = false;
+  function fin(err, d){ if (done) return; done = true; cb(err, d); }
+  try{
+    var x = new XMLHttpRequest(); x.open('GET', RANK_URL + '?' + q + '&_=' + Date.now(), true); x.timeout = 15000;
+    x.onload = function(){ try{ var d = JSON.parse(x.responseText); fin(d && d.ok ? null : 'bad', d); }catch(e){ fin('parse'); } };
+    x.onerror = function(){ fin('net'); }; x.ontimeout = function(){ fin('net'); }; x.send();
+  }catch(e){ fin('net'); }
+}
+function topMsg(list, txt){ list.innerHTML = ''; var li = document.createElement('li'); li.className = 'msg'; li.textContent = txt; list.appendChild(li); }
+function renderTop(list, top){
+  if (!top || !top.length){ topMsg(list, 'Todavía no hay marcas en esta tabla.'); return; }
+  list.innerHTML = '';
+  top.forEach(function(t, i){
+    var li = document.createElement('li'); if (String(t.n).toLowerCase() === RK.alias.toLowerCase()) li.className = 'me';
+    [['pos', (i + 1) + '.'], ['nm', t.n], ['cc', t.c + (t.c === 1 ? ' compás' : ' compases')], ['pt', t.s + ' pts']].forEach(function(c){
+      var sp = document.createElement('span'); sp.className = c[0]; sp.textContent = c[1]; li.appendChild(sp); });
+    list.appendChild(li);
+  });
+}
+function loadTop(list, daily, add){
+  topMsg(list, add ? 'Enviando tu marca…' : 'Cargando…');
+  var pr = {g:RK.grupo, t:tableKey(daily)};
+  if (add){ pr.a = 'add'; pr.n = RK.alias; pr.c = G.cleared; pr.s = G.score; pr.r = G.bestStreak; }
+  rankCall(pr, function(err, d){ if (err) topMsg(list, 'No se pudo conectar con el ranking. Tu partida sigue guardada en este dispositivo.'); else renderTop(list, d.top); });
+}
+function openBoard(){
+  if (!RK.grupo){ toastMenu('Escribe primero el código de tu grupo'); return; }
+  $('bdInfo').textContent = 'Grupo ' + RK.grupo + '. Cuenta la mejor marca de cada mote, ordenada por compases limpiados.';
+  $('bdT1').textContent = tableName(true); $('bdT2').textContent = tableName(false);
+  showOverlay('ovBoard'); loadTop($('bdL1'), true, false); loadTop($('bdL2'), false, false);
+}
+function toastMenu(msg){ var h = document.querySelector('.hint'); if (h){ h.textContent = msg; h.style.color = 'var(--warn)'; } }
+(function(){
+  var a = $('rkAlias'), g = $('rkGrupo'); a.value = RK.alias; g.value = RK.grupo;
+  a.addEventListener('change', function(){ RK.alias = cleanAlias(a.value); a.value = RK.alias; store('alias', RK.alias); });
+  g.addEventListener('change', function(){ RK.grupo = cleanGrupo(g.value); g.value = RK.grupo; store('grupo', RK.grupo); });
+  $('btnTop').addEventListener('click', function(){ RK.alias = cleanAlias(a.value); RK.grupo = cleanGrupo(g.value); store('alias', RK.alias); store('grupo', RK.grupo); openBoard(); });
+  $('btnBoardClose').addEventListener('click', function(){ showOverlay('ovMenu'); });
+})();
 /* Ajustes rápidos por curso (pensados para jugar en casa: un escalón por debajo del aula) */
 var CURSOS = [
   {n:'1.º', level:0, diff:'suave',  aids:{ghost:true,  grid:true,  beats:true,  width:true,  colors:true}},
@@ -1339,8 +1420,9 @@ document.addEventListener('keyup', function(e){ if (e.key === 'ArrowDown') G.sof
 document.addEventListener('pointerdown', unlock, true);
 document.addEventListener('visibilitychange', function(){ if (document.hidden && G.state === 'playing') togglePause(); });
 
-$('btnPlay').addEventListener('click', function(){ G.daily = false; startGame(); });
-$('btnDaily').addEventListener('click', function(){ G.daily = true; startGame(); });
+function syncRk(){ RK.alias = cleanAlias($('rkAlias').value); RK.grupo = cleanGrupo($('rkGrupo').value); store('alias', RK.alias); store('grupo', RK.grupo); }
+$('btnPlay').addEventListener('click', function(){ syncRk(); G.daily = false; startGame(); });
+$('btnDaily').addEventListener('click', function(){ syncRk(); G.daily = true; startGame(); });
 $('btnResume').addEventListener('click', togglePause);
 $('btnRestart').addEventListener('click', startGame);
 $('btnAgain').addEventListener('click', startGame);
