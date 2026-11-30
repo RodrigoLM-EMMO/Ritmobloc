@@ -318,7 +318,7 @@ kbd{font-family:var(--font-body);font-weight:700;font-size:.78rem;padding:2px 7p
     <div class="lbl-sm" id="achTitle">Logros</div>
     <div class="achs" id="achList"></div>
     <div class="best" id="menuBest"></div>
-    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Lenguaje Musical EMMO 2026 · v1.5</div>
+    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Lenguaje Musical EMMO 2026 · v1.6</div>
   </div>
 
   <div class="panel" id="ovPause" hidden>
@@ -1186,7 +1186,7 @@ function levelUp(){
   setTimeout(function(){ if (G.state !== 'levelup') return; hideOverlay(); G.state = 'playing'; spawn(); }, 2100);
 }
 function gameOver(){
-  G.state = 'over'; G.piece = null; G.softDrop = false; sfxOver();
+  G.state = 'over'; G.piece = null; G.softDrop = false; sfxOver(); logGame('fin');
   if (G.score > G.best){ G.best = G.score; store('best', G.best); }
   $('ovRows').textContent = G.cleared; $('ovScore').textContent = G.score; $('ovBest').textContent = G.best;
   $('ovStreak').textContent = '×' + G.bestStreak;
@@ -1205,7 +1205,7 @@ function gameOver(){
   showOverlay('ovOver');
 }
 function startGame(){
-  unlock(); hideOverlay();
+  logGame('reinicio'); unlock(); hideOverlay();
   G.levelIndex = G.startLevel; G.level = LEVELS[G.levelIndex];
   if (G.daily){ var seed = hashStr(dailyKey()); RNG.p = mulberry(seed); RNG.g = mulberry(seed ^ 0x9e3779b9); } else { RNG.p = Math.random; RNG.g = Math.random; }
   G.score = 0; G.cleared = 0; G.clearedInLevel = 0; G.splitsLeft = G.diff.splits; G.rechargeAcc = 0; G.sinceGarbage = 0;
@@ -1213,7 +1213,7 @@ function startGame(){
   resetGrid(); G.queue = []; fillQueue(); G.piece = null; G.softDrop = false; G.clearing = null;
   banner.className = ''; banner.innerHTML = '';
   layout(); renderLegends(); updateHUD();
-  keepAwake(); G.runId = (G.runId || 0) + 1; var run = G.runId; G.state = 'countdown';
+  G.run = {t0:Date.now(), logged:false, curso:load('curso', -1)}; keepAwake(); G.runId = (G.runId || 0) + 1; var run = G.runId; G.state = 'countdown';
   ['3', '2', '1', '¡Ya!'].forEach(function(t, i){
     setTimeout(function(){
       if (G.runId !== run || G.state !== 'countdown') return;
@@ -1224,7 +1224,7 @@ function startGame(){
   });
 }
 function toMenu(){
-  G.state = 'menu'; G.daily = false; G.piece = null; G.clearing = null; G.queue = []; G.level = LEVELS[G.startLevel]; resetGrid(); layout(); renderLegends(); updateHUD();
+  logGame('menu'); G.state = 'menu'; G.daily = false; G.piece = null; G.clearing = null; G.queue = []; G.level = LEVELS[G.startLevel]; resetGrid(); layout(); renderLegends(); updateHUD();
   $('menuBest').textContent = G.best ? 'Récord: ' + G.best + ' puntos' : '';
   renderAchs();
   showOverlay('ovMenu');
@@ -1354,6 +1354,27 @@ function toastMenu(msg){ var h = document.querySelector('.hint'); if (h){ h.text
   $('btnTop').addEventListener('click', function(){ RK.alias = cleanAlias(a.value); RK.grupo = cleanGrupo(g.value); store('alias', RK.alias); store('grupo', RK.grupo); openBoard(); });
   $('btnBoardClose').addEventListener('click', function(){ showOverlay('ovMenu'); });
 })();
+/* ---------------- Registro anónimo de partidas ----------------
+   Una línea por partida en la pestaña «Partidas» de la hoja del profesor: curso, compás, dificultad, modo,
+   resultado, duración y tipo de dispositivo. Sin mote, sin grupo, sin cookies ni identificadores. */
+function deviceKind(){
+  var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 1, s = Math.min(screen.width || 0, screen.height || 0);
+  if (!touch) return 'ordenador';
+  return s && s < 600 ? 'movil' : 'tableta';
+}
+function logGame(fin){
+  var r = G.run; if (!r || r.logged || !RANK_URL) return;
+  var secs = Math.round((Date.now() - r.t0) / 1000);
+  if (fin !== 'fin' && secs < 15 && !G.cleared) { r.logged = true; return; }   /* partidas abandonadas al instante: no cuentan */
+  r.logged = true;
+  var c = CURSOS[r.curso], q = {
+    accion:'log', curso: c ? c.n : 'manual', compas: G.level.id, dificultad: G.diff.label, modo: G.daily ? 'reto' : 'libre',
+    compases: G.cleared, puntos: G.score, duracion: secs, dispositivo: deviceKind(), fin: fin
+  };
+  var url = RANK_URL + '?' + Object.keys(q).map(function(k){ return k + '=' + encodeURIComponent(q[k]); }).join('&') + '&_=' + Date.now();
+  try{ if (window.fetch) fetch(url, {credentials:'omit', cache:'no-store', keepalive:true}).catch(function(){}); }catch(e){}
+}
+window.addEventListener('pagehide', function(){ if (G.run && !G.run.logged && G.state !== 'menu') logGame('cierre'); });
 /* Ajustes rápidos por curso (pensados para jugar en casa: un escalón por debajo del aula) */
 var CURSOS = [
   {n:'1.º', level:0, diff:'suave',  aids:{ghost:true,  grid:true,  beats:true,  width:true,  colors:true}},
