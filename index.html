@@ -318,7 +318,7 @@ kbd{font-family:var(--font-body);font-weight:700;font-size:.78rem;padding:2px 7p
     <div class="lbl-sm" id="achTitle">Logros</div>
     <div class="achs" id="achList"></div>
     <div class="best" id="menuBest"></div>
-    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Lenguaje Musical EMMO 2026 · v1.6</div>
+    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Lenguaje Musical EMMO 2026 · v1.8</div>
   </div>
 
   <div class="panel" id="ovPause" hidden>
@@ -776,7 +776,9 @@ function draw(){
             if (ev.seg === s && ev.onset && el >= ev.t && el < ev.t + ev.dur){ mode = 'sound'; break; }
           }
         }
-        drawPieceOn(ctx, s.kind, c, r, U, mode, 0, 0, cs);
+        var dr = r;
+        if (s.fy != null){ var lt = SETTLE.until - performance.now(); if (lt > 0){ var kk = 1 - lt / SETTLE.dur; dr = s.fy + (r - s.fy) * kk * kk; } else s.fy = null; }
+        drawPieceOn(ctx, s.kind, c, dr, U, mode, 0, 0, cs);
       }
     }
   }
@@ -1133,6 +1135,40 @@ function updateClearing(flushAll){
     C.shown++;
   }
 }
+/* ---------------- Gravedad: tras limpiar un compás, cada pieza cae hasta apoyarse ----------------
+   Se recorre el tablero de abajo arriba; si una pieza tiene huecos debajo de todas sus casillas, baja.
+   Si al caer se completa otro compás, se encadena. */
+var SETTLE = {until:0, dur:260};
+function settle(){
+  var moved = false, cols = G.level.cols, r, c, i;
+  for (r = ROWS - 2; r >= 0; r--){
+    for (c = 0; c < cols; c++){
+      var sg = G.grid[r][c]; if (!sg || sg.x !== c) continue;
+      var len = cellsOf(sg.kind), d = 0, ok = true;
+      while (ok && r + d + 1 < ROWS){ for (i = sg.x; i < sg.x + len; i++){ if (G.grid[r + d + 1][i]){ ok = false; break; } } if (ok) d++; }
+      if (d){
+        for (i = sg.x; i < sg.x + len; i++){ G.grid[r][i] = null; G.grid[r + d][i] = sg; }
+        sg.fy = r; moved = true;
+      }
+      c = sg.x + len - 1;
+    }
+  }
+  return moved;
+}
+function fullRow(){
+  for (var r = ROWS - 1; r >= 0; r--){
+    var full = true; for (var c = 0; c < G.level.cols; c++){ if (!G.grid[r][c]){ full = false; break; } }
+    if (full) return r;
+  }
+  return -1;
+}
+function afterSettle(){
+  var fr = fullRow();
+  if (fr >= 0){ G.chain = (G.chain || 0) + 1; startClear(fr); return; }
+  G.chain = 0;
+  if (G.auto && !G.daily && G.clearedInLevel >= ADVANCE_EVERY && G.levelIndex < LEVELS.length - 1){ levelUp(); return; }
+  G.state = 'playing'; spawn();
+}
 function finishClear(){
   var C = G.clearing; if (!C) return;
   updateClearing(true);
@@ -1147,11 +1183,13 @@ function finishClear(){
   var gained = Math.round(100 * m), clean = true;
   for (r = 0; r < ROWS && clean; r++) for (c = 0; c < G.level.cols; c++) if (G.grid[r][c]){ clean = false; break; }
   if (G.streak >= 2) gained += Math.round(25 * Math.min(G.streak - 1, 10) * m);
+  if (G.chain) gained += Math.round(150 * G.chain * m);
   if (clean) gained += Math.round(200 * m);
   G.cleared++; G.clearedInLevel++; G.score += gained;
   FLASH.at = performance.now(); FLASH.gold = clean || G.streak >= 5;
   if (clean){ fx('¡Tablero limpio!', 'gold'); sfxClean(); }
   if (clean || G.streak >= 3) shake();
+  if (G.chain) fx('¡Cadena ×' + (G.chain + 1) + '!', 'gold');
   if (G.streak >= 2) fx('Racha ×' + G.streak, G.streak >= 5 ? 'gold' : '');
   if (G.cleared % 10 === 0) fx(G.cleared + ' compases', 'gold');
   fx('+' + gained, 'small'); sfxStreak(G.streak); bump('hudScore'); if (G.streak >= 2) bump('hudStreak');
@@ -1167,8 +1205,12 @@ function finishClear(){
   banner.className = 'show fade';
   setTimeout(function(){ if (!G.clearing){ banner.className = ''; banner.innerHTML = ''; } }, 700);
   updateHUD();
-  if (G.auto && !G.daily && G.clearedInLevel >= ADVANCE_EVERY && G.levelIndex < LEVELS.length - 1){ levelUp(); return; }
-  G.state = 'playing'; spawn();
+  if (settle()){
+    G.state = 'settling'; SETTLE.until = performance.now() + SETTLE.dur;
+    setTimeout(function(){ if (G.state !== 'settling') return; sfxLock(); afterSettle(); }, SETTLE.dur + 40);
+    return;
+  }
+  afterSettle();
 }
 function levelUp(){
   G.levelIndex++; G.level = LEVELS[G.levelIndex]; G.clearedInLevel = 0; G.sinceGarbage = 0; G.sinceClear = 0;
@@ -1209,7 +1251,7 @@ function startGame(){
   G.levelIndex = G.startLevel; G.level = LEVELS[G.levelIndex];
   if (G.daily){ var seed = hashStr(dailyKey()); RNG.p = mulberry(seed); RNG.g = mulberry(seed ^ 0x9e3779b9); } else { RNG.p = Math.random; RNG.g = Math.random; }
   G.score = 0; G.cleared = 0; G.clearedInLevel = 0; G.splitsLeft = G.diff.splits; G.rechargeAcc = 0; G.sinceGarbage = 0;
-  G.streak = 0; G.bestStreak = 0; G.sinceClear = 0; G.splitsUsed = 0; G.newAch = []; PARTS.length = 0; fxEl.innerHTML = '';
+  G.streak = 0; G.bestStreak = 0; G.sinceClear = 0; G.chain = 0; G.splitsUsed = 0; G.newAch = []; PARTS.length = 0; fxEl.innerHTML = '';
   resetGrid(); G.queue = []; fillQueue(); G.piece = null; G.softDrop = false; G.clearing = null;
   banner.className = ''; banner.innerHTML = '';
   layout(); renderLegends(); updateHUD();
@@ -1357,6 +1399,15 @@ function toastMenu(msg){ var h = document.querySelector('.hint'); if (h){ h.text
 /* ---------------- Registro anónimo de partidas ----------------
    Una línea por partida en la pestaña «Partidas» de la hoja del profesor: curso, compás, dificultad, modo,
    resultado, duración y tipo de dispositivo. Sin mote, sin grupo, sin cookies ni identificadores. */
+/* Origen de la visita: ?de=wa, ?de=ig, ?de=tt, ?de=classroom… (sin marca = «directo»).
+   Se guarda solo durante la visita; no identifica a nadie. */
+var ORIGEN = (function(){
+  var v = '';
+  try{ var m = /[?&](?:de|utm_source)=([^&#]*)/i.exec(location.search); if (m) v = decodeURIComponent(m[1]); }catch(e){}
+  v = String(v).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+  try{ if (v) sessionStorage.setItem('tr.origen', v); else v = sessionStorage.getItem('tr.origen') || ''; }catch(e){}
+  return v || 'directo';
+})();
 function deviceKind(){
   var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 1, s = Math.min(screen.width || 0, screen.height || 0);
   if (!touch) return 'ordenador';
@@ -1369,7 +1420,7 @@ function logGame(fin){
   r.logged = true;
   var c = CURSOS[r.curso], q = {
     accion:'log', curso: c ? c.n : 'manual', compas: G.level.id, dificultad: G.diff.label, modo: G.daily ? 'reto' : 'libre',
-    compases: G.cleared, puntos: G.score, duracion: secs, dispositivo: deviceKind(), fin: fin
+    compases: G.cleared, puntos: G.score, duracion: secs, dispositivo: deviceKind(), fin: fin, origen: ORIGEN
   };
   var url = RANK_URL + '?' + Object.keys(q).map(function(k){ return k + '=' + encodeURIComponent(q[k]); }).join('&') + '&_=' + Date.now();
   try{ if (window.fetch) fetch(url, {credentials:'omit', cache:'no-store', keepalive:true}).catch(function(){}); }catch(e){}
