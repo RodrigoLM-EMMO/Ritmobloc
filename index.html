@@ -216,6 +216,17 @@ kbd{font-family:var(--font-body);font-weight:700;font-size:.78rem;padding:2px 7p
 .stat .v{font-family:var(--font-display);font-weight:700;font-size:1.6rem;font-variant-numeric:tabular-nums}
 .stat .l{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
 .level-big{font-family:var(--font-display);font-weight:700;font-size:clamp(3.4rem,14vmin,6.5rem);line-height:1;text-align:center;color:var(--accent)}
+/* v2.0: portada sencilla, el resto plegado */
+.panel h1.logo{font-size:clamp(2.6rem,11vmin,3.6rem);text-align:center;margin:8px 0 0}
+.panel .tag.home-tag{text-align:center;margin:10px 0 2px;-webkit-hyphens:manual;hyphens:manual}
+details.more{margin-top:12px;border:1px solid var(--btn-border);border-radius:14px;background:var(--board)}
+details.more>summary{cursor:pointer;list-style:none;padding:12px 14px;font-family:var(--font-display);font-size:.92rem;letter-spacing:.05em;text-transform:uppercase;color:var(--fg);display:flex;justify-content:space-between;align-items:center}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:'+';color:var(--accent);font-size:1.3rem;line-height:1}
+details.more[open]>summary::after{content:'\2013'}
+details.more>.in{padding:0 14px 14px}
+details.more>.in>.lbl-sm:first-child{margin-top:2px}
+details.more .tag{margin-top:0}
 .center{text-align:center}
 .best{font-size:.85rem;color:var(--muted);margin-top:14px;text-align:center}
 .foot{font-size:.78rem;color:var(--muted);margin-top:16px;text-align:center}
@@ -278,10 +289,14 @@ kbd{font-family:var(--font-body);font-weight:700;font-size:.78rem;padding:2px 7p
 
 <div id="overlay">
   <div class="panel" id="ovMenu">
-    <h1>Ritmo<span>bloc</span></h1>
-    <p class="tag">Las piezas son figuras y silencios, y cada una ocupa lo que dura. Cada fila es un compás: si suma justo, suena y desaparece. Si se queda corta, se acumula.</p>
-    <div class="lbl-sm">Ajuste rápido por curso</div>
+    <h1 class="logo">Ritmo<span>bloc</span></h1>
+    <p class="tag home-tag">Encaja figuras y silencios hasta completar cada compás.</p>
+    <div class="lbl-sm">Tu curso</div>
     <div class="seg" id="cursoSeg"></div>
+    <button class="big-btn" id="btnPlay">Jugar</button>
+    <button class="big-btn ghost daily" id="btnDaily">Reto del día<small id="dailyInfo"></small></button>
+    <div class="best" id="menuBest"></div>
+    <details class="more" id="moreOpts"><summary>Más opciones</summary><div class="in">
     <div class="lbl-sm">Dificultad</div>
     <div class="seg" id="diffSeg"></div>
     <div class="lbl-sm">Empezar en</div>
@@ -298,8 +313,9 @@ kbd{font-family:var(--font-body);font-weight:700;font-size:.78rem;padding:2px 7p
     <label class="opt"><input type="checkbox" id="optAuto" checked> Cambiar de compás solo cada 8 compases limpiados</label>
     <label class="opt"><input type="checkbox" id="optSound" checked> Sonido</label>
     <label class="opt"><input type="checkbox" id="optVoice" checked> Voz del profe en las sílabas</label>
-    <button class="big-btn" id="btnPlay">Jugar</button>
-    <button class="big-btn ghost daily" id="btnDaily">Reto del día<small id="dailyInfo"></small></button>
+    </div></details>
+    <details class="more" id="howBox"><summary>Cómo se juega</summary><div class="in">
+    <p class="tag">Las piezas son figuras y silencios, y cada una ocupa lo que dura. Cada fila es un compás: si suma justo, suena y desaparece. Si se queda corta, se acumula.</p>
     <ol class="howto">
       <li>Mueve la figura con los botones, las flechas o arrastrando sobre el tablero.</li>
       <li><b>Equivalente</b> (tecla ↑) cambia la figura por otra que dura lo mismo. <b>Dividir</b> (tecla D) la parte en dos; las divisiones son limitadas y se recargan al limpiar compases.</li>
@@ -308,17 +324,19 @@ kbd{font-family:var(--font-body);font-weight:700;font-size:.78rem;padding:2px 7p
       <li>En el <b>reto del día</b> todo el mundo recibe las mismas piezas en el mismo orden, sin cambio de compás: gana quien más compases limpie.</li>
       <li>Las <b>ayudas</b> se pueden quitar una a una: sin rejilla ni anchura hay que calcular cuánto ocupa cada figura.</li>
     </ol>
-    <div class="lbl-sm">Ranking del grupo (opcional)</div>
+    </div></details>
+    <details class="more" id="rkBox"><summary>Ranking del grupo</summary><div class="in">
     <div class="rk">
       <input id="rkAlias" maxlength="10" placeholder="Tu mote" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Mote">
       <input id="rkGrupo" maxlength="8" placeholder="Código de grupo" autocomplete="off" spellcheck="false" aria-label="Código de grupo">
       <button class="mini" id="btnTop" type="button">Clasificación</button>
     </div>
     <p class="hint">Usa un mote, nunca tu nombre real. Sin mote y código no se envía nada.</p>
-    <div class="lbl-sm" id="achTitle">Logros</div>
+    </div></details>
+    <details class="more" id="achBox"><summary><span id="achTitle">Logros</span></summary><div class="in">
     <div class="achs" id="achList"></div>
-    <div class="best" id="menuBest"></div>
-    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v1.9</div>
+    </div></details>
+    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v2.0</div>
   </div>
 
   <div class="panel" id="ovPause" hidden>
@@ -1388,7 +1406,7 @@ function openBoard(){
   $('bdT1').textContent = tableName(true); $('bdT2').textContent = tableName(false);
   showOverlay('ovBoard'); loadTop($('bdL1'), true, false); loadTop($('bdL2'), false, false);
 }
-function toastMenu(msg){ var h = document.querySelector('.hint'); if (h){ h.textContent = msg; h.style.color = 'var(--warn)'; } }
+function toastMenu(msg){ var rb = document.getElementById('rkBox'); if (rb) rb.open = true; var h = document.querySelector('.hint'); if (h){ h.textContent = msg; h.style.color = 'var(--warn)'; } }
 (function(){
   var a = $('rkAlias'), g = $('rkGrupo'); a.value = RK.alias; g.value = RK.grupo;
   a.addEventListener('change', function(){ RK.alias = cleanAlias(a.value); a.value = RK.alias; store('alias', RK.alias); });
