@@ -170,6 +170,7 @@ kbd{font-family:var(--font-body);font-weight:700;font-size:.78rem;padding:2px 7p
 .badge{position:absolute;top:6px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--accent);color:var(--accent-fg);
   font-family:var(--font-display);font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
 @media (hover:none) and (pointer:coarse){ .kb{display:none} }
+@media (hover:none) and (pointer:coarse) and (max-width:480px){ #btnFull{display:none} }
 #kSwap{order:1}#kSplit{order:2}#kHard{order:3}#kLeft{order:4}#kDown{order:5}#kRight{order:6}
 
 @media (min-width:860px){
@@ -227,6 +228,67 @@ details.more[open]>summary::after{content:'\2013'}
 details.more>.in{padding:0 14px 14px}
 details.more>.in>.lbl-sm:first-child{margin-top:2px}
 details.more .tag{margin-top:0}
+/* v2.1: primera partida */
+#coach{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;padding:8px 14px;border-radius:14px;
+  background:var(--panel);border:1px solid var(--gold);color:var(--fg);font-weight:700;font-size:.95rem;line-height:1.25;text-align:center;
+  pointer-events:none;box-shadow:var(--shadow);z-index:3}
+#coach:empty{display:none}
+.curso-hint{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.howto.intro{padding-left:22px}
+.howto.intro li{margin:12px 0;font-size:1.02rem;color:var(--fg);text-align:left}
+.panel .tag.tip{border:1px solid var(--gold);border-radius:14px;padding:10px 12px;color:var(--fg);background:var(--gold-bg);text-align:left}
+/* v2.2: portada con Reto del día, aventura, récord y móvil */
+button,.key,.seg button,.stg{touch-action:manipulation}
+.big-btn.hero{background:linear-gradient(180deg,#ffe36e,var(--gold));color:#1a1405;border:0;box-shadow:0 0 26px rgba(255,210,63,.42);margin-top:16px}
+.big-btn.hero small{color:#4a3c0c;font-weight:700}
+.big-btn.hero .cnt{font-family:var(--font-display);font-weight:400;font-size:.8rem;letter-spacing:.04em;color:#1a1405;margin-top:4px}
+.big-btn.hero .cnt:empty{display:none}
+.big-btn.gold{background:var(--gold);color:#1a1405;box-shadow:0 0 22px rgba(255,210,63,.4)}
+.big-btn.cont{border-color:var(--accent);color:var(--accent)}
+#btnAdv small,#btnWinNext small{color:#08434f;font-weight:700}
+.stg:disabled .n{opacity:.6}
+.evento{margin:14px 0 0;padding:10px 12px;border:1px solid var(--gold);border-radius:14px;background:var(--gold-bg);font-size:.92rem;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+.evento b{color:var(--gold)}
+.evento .mini{margin-top:8px;width:100%;border-color:var(--gold);color:var(--gold)}
+.ddays{color:var(--gold);font-weight:700}
+#ovUp .rk{margin-top:2px}
+#ovUp .big-btn{margin-top:10px}
+.world{border:1px solid var(--btn-border);border-radius:14px;padding:10px 12px;margin-top:10px;background:var(--board)}
+.world.lock{opacity:.45}
+.world h3{margin:0;font-family:var(--font-display);font-weight:400;font-size:1rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.world h3 small{color:var(--gold);font-family:var(--font-body);font-weight:700;font-size:.8rem;white-space:nowrap}
+.world .wsub{font-size:.78rem;color:var(--muted);margin:2px 0 0}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.stg{min-height:58px;border-radius:12px;border:1px solid var(--btn-border);background:var(--btn);color:var(--fg);padding:4px 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1.2rem;line-height:1}
+.stg .st{font-family:system-ui,sans-serif;font-size:.72rem;color:var(--gold);letter-spacing:1px;margin-top:4px}
+.stg.done{border-color:var(--gold)}
+.stg.next{border-color:var(--accent);box-shadow:0 0 14px rgba(57,230,255,.4)}
+.stg:disabled{opacity:.35;cursor:default}
+.goal{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.goal li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--btn);font-size:.95rem}
+.goal li .s{font-family:system-ui,sans-serif;color:var(--gold);min-width:3.4em;letter-spacing:1px}
+.goal li.on{box-shadow:inset 0 0 0 1px var(--gold);background:var(--gold-bg)}
+.goal li.off .s{color:var(--muted)}
+.stars-big{font-family:system-ui,sans-serif;font-size:clamp(2.6rem,12vmin,3.6rem);letter-spacing:6px;color:var(--gold);text-align:center;text-shadow:0 0 18px rgba(255,210,63,.5);line-height:1.1}
+.stars-big .no{color:var(--btn-border);text-shadow:none}
+.stage-meter{font-family:var(--font-display);font-size:2.6rem;color:var(--accent);text-align:center;line-height:1;margin:10px 0 0}
+@media (max-width:480px){
+  #hud{gap:2px 9px}
+  .hud-item.speed{display:none}
+  .hud-item .lbl{font-size:.58rem;letter-spacing:.04em}
+  .hud-item .val{font-size:1.15rem}
+  .hud-actions{gap:5px}
+  .icon-btn{width:34px;height:34px}
+  #pad{gap:9px;max-width:none}
+  .key{min-height:clamp(62px,10.5vh,96px);border-radius:18px}
+  .key .big{font-size:1.95rem}
+  .key .sub{font-size:.7rem}
+  #overlay{padding:10px}
+  .panel{padding:18px 16px;border-radius:18px}
+  .seg button{min-height:46px;min-width:48px}
+  .big-btn{font-size:1.25rem;padding:15px 12px}
+}
 .center{text-align:center}
 .best{font-size:.85rem;color:var(--muted);margin-top:14px;text-align:center}
 .foot{font-size:.78rem;color:var(--muted);margin-top:16px;text-align:center}
@@ -239,7 +301,7 @@ details.more .tag{margin-top:0}
     <div class="hud-item"><span class="lbl">Compases</span><span class="val" id="hudRows">0</span></div>
     <div class="hud-item"><span class="lbl">Puntos</span><span class="val" id="hudScore">0</span></div>
     <div class="hud-item"><span class="lbl">Racha</span><span class="val" id="hudStreak">×0</span><span id="pips"></span></div>
-    <div class="hud-item"><span class="lbl">Velocidad</span><span class="val" id="hudSpeed">×1,0</span></div>
+    <div class="hud-item speed"><span class="lbl">Velocidad</span><span class="val" id="hudSpeed">×1,0</span></div>
     <div class="hud-item next"><span class="lbl">Siguiente</span><canvas id="nextCv" width="130" height="30"></canvas></div>
     <div class="hud-actions">
       <button class="icon-btn" id="btnPause" aria-label="Pausa" title="Pausa (P)"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
@@ -256,6 +318,7 @@ details.more .tag{margin-top:0}
       <div id="fx"></div>
       <div id="achToast"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><div><div class="t1">Logro</div><div class="t2" id="achName"></div></div></div>
       <div id="toast"></div>
+      <div id="coach" aria-live="polite"></div>
     </div>
     <aside id="side">
       <div class="card">
@@ -291,10 +354,14 @@ details.more .tag{margin-top:0}
   <div class="panel" id="ovMenu">
     <h1 class="logo">Ritmo<span>bloc</span></h1>
     <p class="tag home-tag">Encaja figuras y silencios hasta completar cada compás.</p>
+    <button class="big-btn ghost cont" id="btnCont" hidden>Continuar partida<small id="contInfo"></small></button>
+    <button class="big-btn hero" id="btnDaily">Reto del día<small id="dailyInfo"></small><small class="cnt" id="dailyCount"></small></button>
+    <div class="evento" id="evBox" hidden></div>
     <div class="lbl-sm">Tu curso</div>
     <div class="seg" id="cursoSeg"></div>
-    <button class="big-btn" id="btnPlay">Jugar</button>
-    <button class="big-btn ghost daily" id="btnDaily">Reto del día<small id="dailyInfo"></small></button>
+    <p class="curso-hint">¿Primera vez? Empieza en 1.º.</p>
+    <button class="big-btn" id="btnAdv">Aventura<small id="advInfo"></small></button>
+    <button class="big-btn ghost" id="btnPlay">Partida libre</button>
     <div class="best" id="menuBest"></div>
     <details class="more" id="moreOpts"><summary>Más opciones</summary><div class="in">
     <div class="lbl-sm">Dificultad</div>
@@ -336,7 +403,43 @@ details.more .tag{margin-top:0}
     <details class="more" id="achBox"><summary><span id="achTitle">Logros</span></summary><div class="in">
     <div class="achs" id="achList"></div>
     </div></details>
-    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v2.0</div>
+    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v2.2</div>
+  </div>
+
+  <div class="panel" id="ovIntro" hidden>
+    <h2>Cómo se juega</h2>
+    <ol class="howto intro">
+      <li>Cada pieza es una <b>figura</b> o un <b>silencio</b>, y ocupa lo que dura.</li>
+      <li>Muévela a los lados y pulsa <b>Soltar</b>.</li>
+      <li>Llena una fila hasta sumar el <b>compás</b>: el juego te lo lee y la fila desaparece.</li>
+    </ol>
+    <button class="big-btn" id="btnIntroGo">A jugar</button>
+  </div>
+
+  <div class="panel" id="ovAdv" hidden>
+    <h2>Aventura</h2>
+    <p class="tag">Seis mundos, uno por curso. Cada fase superada abre la siguiente, y tu curso abre su mundo. El progreso se guarda solo en este dispositivo.</p>
+    <div id="advWorlds"></div>
+    <button class="big-btn ghost" id="btnAdvBack">Menú</button>
+  </div>
+
+  <div class="panel" id="ovStage" hidden>
+    <div class="lbl-sm center" id="stgWorld"></div>
+    <h2 class="center" id="stgName"></h2>
+    <div class="stage-meter" id="stgMeter"></div>
+    <ul class="goal" id="stgGoals"></ul>
+    <button class="big-btn" id="btnStgGo">Empezar</button>
+    <button class="big-btn ghost" id="btnStgMap">Mapa</button>
+  </div>
+
+  <div class="panel" id="ovWin" hidden>
+    <h2 class="center">¡Fase superada!</h2>
+    <div class="stars-big" id="winStars"></div>
+    <ul class="goal" id="winGoals"></ul>
+    <div id="winNew" hidden><div class="lbl-sm">Logros nuevos</div><div class="achs" id="winNewList"></div></div>
+    <button class="big-btn" id="btnWinNext">Siguiente fase</button>
+    <button class="big-btn ghost" id="btnWinAgain">Repetir</button>
+    <button class="big-btn ghost" id="btnWinMap">Mapa</button>
   </div>
 
   <div class="panel" id="ovPause" hidden>
@@ -348,18 +451,29 @@ details.more .tag{margin-top:0}
   </div>
 
   <div class="panel" id="ovOver" hidden>
-    <h2>Fin de la partida</h2>
+    <h2 id="ovTitle">Fin de la partida</h2>
     <div class="rank" id="ovRank"></div>
     <p class="tag" id="ovDaily" hidden></p>
-    <p class="tag">Se ha llenado el tablero. Las filas que no sumaban el compás se han ido acumulando.</p>
+    <p class="tag" id="ovWhy">Se ha llenado el tablero. Las filas que no sumaban el compás se han ido acumulando.</p>
+    <p class="tag tip" id="ovTip" hidden></p>
     <div class="stats">
       <div class="stat"><div class="v" id="ovRows">0</div><div class="l">Compases</div></div>
       <div class="stat"><div class="v" id="ovScore">0</div><div class="l">Puntos</div></div>
       <div class="stat"><div class="v" id="ovStreak">0</div><div class="l">Mejor racha</div></div>
       <div class="stat"><div class="v" id="ovBest">0</div><div class="l">Récord</div></div>
     </div>
+    <div id="ovUp" hidden>
+      <div class="lbl-sm">Sube tu récord al ranking</div>
+      <div class="rk">
+        <input id="upAlias" maxlength="10" placeholder="Tu mote" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Mote">
+        <input id="upGrupo" maxlength="8" placeholder="Código de grupo" autocomplete="off" spellcheck="false" aria-label="Código de grupo">
+      </div>
+      <button class="big-btn gold" id="btnUp">Subir mi récord</button>
+      <p class="hint" id="upHint">Usa un mote, nunca tu nombre real. El código de grupo te lo da tu profe.</p>
+    </div>
     <div id="ovTop" hidden><div class="lbl-sm" id="ovTopTitle"></div><ol class="top" id="ovTopList"></ol></div>
     <div id="ovNew" hidden><div class="lbl-sm">Logros nuevos</div><div class="achs" id="ovNewList"></div></div>
+    <button class="big-btn" id="btnEasy" hidden>Probar más despacio</button>
     <button class="big-btn" id="btnAgain">Otra vez</button>
     <button class="big-btn ghost" id="btnMenu2">Menú</button>
   </div>
@@ -507,7 +621,8 @@ function splitOf(kind){
    con una serie para las piezas y otra para los compases a completar. */
 var RNG = {p:Math.random, g:Math.random};
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function today(){ var d = new Date(), m = d.getMonth() + 1, dd = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd; }
+function fmtDate(d){ var m = d.getMonth() + 1, dd = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd; }
+function today(){ return fmtDate(new Date()); }
 function dailyKey(){ return today() + '|' + G.startLevel + '|' + G.diff.id; }
 function hashStr(str){ var h = 2166136261, i; for (i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function pickKind(pool, rnd){
@@ -541,7 +656,17 @@ var ACHS = [
   {id:'nosplit', name:'De una pieza',       desc:'Diez compases sin dividir ninguna figura'},
   {id:'nonet',   name:'Sin red',            desc:'Diez compases sin sombra ni rejilla'},
   {id:'caos',    name:'Domador del caos',   desc:'Diez compases en dificultad Caos'},
-  {id:'all',     name:'Todos los compases', desc:'Llega jugando hasta el nivel Puntillos'}
+  {id:'all',     name:'Todos los compases', desc:'Llega jugando hasta el nivel Puntillos'},
+  {id:'w1',      name:'1.º superado',       desc:'Supera las cinco fases del mundo de 1.º'},
+  {id:'w2',      name:'2.º superado',       desc:'Supera las cinco fases del mundo de 2.º'},
+  {id:'w3',      name:'3.º superado',       desc:'Supera las cinco fases del mundo de 3.º'},
+  {id:'w4',      name:'4.º superado',       desc:'Supera las cinco fases del mundo de 4.º'},
+  {id:'w5',      name:'5.º superado',       desc:'Supera las cinco fases del mundo de 5.º'},
+  {id:'w6',      name:'6.º superado',       desc:'Supera las cinco fases del mundo de 6.º'},
+  {id:'st30',    name:'30 estrellas',       desc:'Consigue 30 estrellas en la aventura'},
+  {id:'st90',    name:'Todas las estrellas',desc:'Consigue las 90 estrellas de la aventura'},
+  {id:'d3',      name:'Tres días seguidos', desc:'Juega tres días seguidos'},
+  {id:'d7',      name:'Una semana seguida', desc:'Juega siete días seguidos'}
 ];
 var ACH_DONE = {};
 function store(k, v){ try{ localStorage.setItem('tr.' + k, JSON.stringify(v)); }catch(e){} }
@@ -549,6 +674,12 @@ function load(k, d){ try{ var v = localStorage.getItem('tr.' + k); return v === 
 G.best = load('best', 0); G.auto = load('auto', true); G.muted = load('muted', false); G.startLevel = load('level', 0);
 if (G.startLevel < 0 || G.startLevel >= LEVELS.length) G.startLevel = 0;
 ACH_DONE = load('ach', {}); if (!ACH_DONE || typeof ACH_DONE !== 'object') ACH_DONE = {};
+/* v2.1: quien llega por primera vez empieza en Suave; quien ya jugaba conserva lo suyo */
+if (!load('v21', 0)){   /* solo la primera vez que se abre esta versión */
+  if (G.best > 0 || Object.keys(ACH_DONE).length > 0) store('tuto', 1);
+  else if (load('diff', null) === null) store('diff', 'suave');
+  store('v21', 1);
+}
 (function(){ var d = load('diff', 'normal'); DIFFS.forEach(function(D){ if (D.id === d) G.diff = D; }); })();
 /* Ayudas visuales (andamiaje que se retira según avanza el grupo) */
 var AID_IDS = {ghost:'aidGhost', grid:'aidGrid', beats:'aidBeats', width:'aidWidth', colors:'aidColors'};
@@ -588,6 +719,9 @@ function colorOf(kind, forceColor){
 /* ---------------- Lienzo ---------------- */
 var boardWrap = $('boardWrap'), cv = $('board'), ctx = cv.getContext('2d');
 var banner = $('banner'), toastEl = $('toast');
+/* v2.1: pistas durante la primera partida, hasta limpiar el primer compás */
+var coachEl = $('coach'), COACH = 0, coachTimer = 0;
+function coach(msg){ if (coachTimer){ clearTimeout(coachTimer); coachTimer = 0; } coachEl.textContent = msg || ''; }
 var U = 40, DPR = 1;
 function sizeCanvas(c, w, h){
   var d = Math.min(3, window.devicePixelRatio || 1);
@@ -885,12 +1019,12 @@ function renderAchs(){
 }
 function streakLimit(){ return Math.max(4, Math.ceil(G.level.cols / 2) + 1); }
 function drawNext(){
-  var c = $('nextCv'), kind = G.queue[0];
-  var cc = sizeCanvas(c, 130, 30);
-  cc.clearRect(0, 0, 130, 30);
+  var c = $('nextCv'), kind = G.queue[0], NW = (window.innerWidth || 999) <= 480 ? 88 : 130;
+  var cc = sizeCanvas(c, NW, 30);
+  cc.clearRect(0, 0, NW, 30);
   if (!kind || G.state === 'menu') return;
-  if (!A.width){ drawCard(cc, kind, 51, 1, 28, G.level.cell, 130, false); return; }
-  var cells = cellsOf(kind), u = Math.min(30, Math.floor(128 / cells));
+  if (!A.width){ drawCard(cc, kind, (NW - 28) / 2, 1, 28, G.level.cell, NW, false); return; }
+  var cells = cellsOf(kind), u = Math.min(30, Math.floor((NW - 2) / cells));
   drawPieceOn(cc, kind, 0, 0, u, 'next', 1, (30 - u) / 2, G.level.cell);
 }
 function renderLegendInto(container){
@@ -1093,7 +1227,9 @@ function lock(){
   var p = G.piece, len = cellsOf(p.kind), s = {kind:p.kind, x:p.x}, c;
   for (c = p.x; c < p.x + len; c++) G.grid[p.y][c] = s;
   G.score += 5; G.piece = null; sfxLock(); lastLockAt = performance.now(); G.sinceGarbage++; G.sinceClear++;
+  if (COACH === 1){ COACH = 2; coach('Llena la fila hasta sumar el compás de ' + G.level.meter); }
   var full = true; for (c = 0; c < G.level.cols; c++){ if (!G.grid[p.y][c]){ full = false; break; } }
+  if (full && COACH) coach('');
   if (full) startClear(p.y);
   else { if (G.streak && G.sinceClear > streakLimit()){ G.streak = 0; updateHUD(); } spawn(); }
 }
@@ -1184,7 +1320,8 @@ function afterSettle(){
   var fr = fullRow();
   if (fr >= 0){ G.chain = (G.chain || 0) + 1; startClear(fr); return; }
   G.chain = 0;
-  if (G.auto && !G.daily && G.clearedInLevel >= ADVANCE_EVERY && G.levelIndex < LEVELS.length - 1){ levelUp(); return; }
+  if (G.adv && G.cleared >= STAGES[G.adv - 1].goal){ winStage(); return; }
+  if (G.auto && !G.daily && !G.adv && G.clearedInLevel >= ADVANCE_EVERY && G.levelIndex < LEVELS.length - 1){ levelUp(); return; }
   G.state = 'playing'; spawn();
 }
 function finishClear(){
@@ -1204,6 +1341,7 @@ function finishClear(){
   if (G.chain) gained += Math.round(150 * G.chain * m);
   if (clean) gained += Math.round(200 * m);
   G.cleared++; G.clearedInLevel++; G.score += gained;
+  if (COACH){ COACH = 0; store('tuto', 1); coachTimer = setTimeout(function(){ coach('¡Eso es! El juego ha leído tu compás'); coachTimer = setTimeout(function(){ coach(''); }, 2600); }, 800); }
   FLASH.at = performance.now(); FLASH.gold = clean || G.streak >= 5;
   if (clean){ fx('¡Tablero limpio!', 'gold'); sfxClean(); }
   if (clean || G.streak >= 3) shake();
@@ -1247,6 +1385,14 @@ function levelUp(){
 }
 function gameOver(){
   G.state = 'over'; G.piece = null; G.softDrop = false; sfxOver(); logGame('fin');
+  COACH = 0; coach(''); store('save', null); if (G.cleared > 0) markDay();
+  var st = G.adv ? STAGES[G.adv - 1] : null;
+  $('ovTitle').textContent = st ? 'Fase no superada' : 'Fin de la partida';
+  $('ovWhy').textContent = st ? 'Se ha llenado el tablero antes de limpiar ' + st.goal + ' compases. Repítela: cada intento sale mejor.'
+    : 'Se ha llenado el tablero. Las filas que no sumaban el compás se han ido acumulando.';
+  $('ovRank').hidden = !!st;
+  $('btnAgain').textContent = st ? 'Reintentar' : 'Otra vez';
+  $('btnMenu2').textContent = st ? 'Mapa' : 'Menú';
   if (G.score > G.best){ G.best = G.score; store('best', G.best); }
   $('ovRows').textContent = G.cleared; $('ovScore').textContent = G.score; $('ovBest').textContent = G.best;
   $('ovStreak').textContent = '×' + G.bestStreak;
@@ -1256,17 +1402,31 @@ function gameOver(){
     if (isBest){ prev = {c:G.cleared, s:G.score}; store(dk, prev); }
     od.textContent = 'Reto del día (' + G.level.id + ', ' + G.diff.label + '): ' + (isBest ? 'nueva mejor marca de hoy, ' : 'tu mejor marca de hoy es ') + prev.c + ' compases y ' + prev.s + ' puntos.';
   }
-  var tb = $('ovTop'); tb.hidden = !(RANK_URL && RK.alias && RK.grupo);
+  var tb = $('ovTop'); tb.hidden = !(RANK_URL && RK.alias && RK.grupo) || !!st;
+  var up = $('ovUp'); up.hidden = !(RANK_URL && !st && G.cleared > 0 && tb.hidden);
+  if (!up.hidden){
+    $('upAlias').value = RK.alias; $('upGrupo').value = RK.grupo || (eventoActivo() ? EVENTO.codigo : '');
+    var uh = $('upHint'); uh.style.color = '';
+    uh.textContent = 'Usa un mote, nunca tu nombre real. El código de grupo te lo da tu profe' + (eventoActivo() ? '; con ' + EVENTO.codigo + ' entras en el ' + EVENTO.nombre + '.' : '.');
+  }
   if (!tb.hidden){ $('ovTopTitle').textContent = 'Ranking ' + RK.grupo + ' · ' + tableName(G.daily); loadTop($('ovTopList'), G.daily, G.cleared > 0); }
   var rk = G.cleared >= 50 ? 'Leyenda' : G.cleared >= 35 ? 'Virtuoso' : G.cleared >= 20 ? 'Concertino' : G.cleared >= 10 ? 'Solista' : G.cleared >= 5 ? 'Músico' : 'Aprendiz';
   $('ovRank').innerHTML = '<small>Rango</small>' + rk;
   var nl = $('ovNewList'); nl.innerHTML = ''; G.newAch.forEach(function(a){ nl.appendChild(achChip(a, true)); });
   $('ovNew').hidden = !G.newAch.length;
+  var tip = $('ovTip'), easy = $('btnEasy'), low = G.cleared < 2 && !G.daily;
+  tip.hidden = !low; easy.hidden = !(low && !st && (G.diff.id !== 'suave' || G.startLevel !== 0));
+  if (low) tip.textContent = easy.hidden
+    ? 'Pista: cada fila tiene que sumar justo un compás. Si una figura no cabe, pártela con DIVIDIR (½) o cámbiala con EQUIVALENTE (⇄).'
+    : 'Pista: cada fila tiene que sumar justo un compás. Prueba primero en 2/4 y sin prisa: se aprende en dos partidas.';
+  $('btnAgain').className = easy.hidden ? 'big-btn' : 'big-btn ghost';
   showOverlay('ovOver');
 }
 function startGame(){
-  logGame('reinicio'); unlock(); hideOverlay();
-  G.levelIndex = G.startLevel; G.level = LEVELS[G.levelIndex];
+  logGame('reinicio'); unlock(); hideOverlay(); store('save', null);
+  COACH = (!load('tuto', 0) && !G.daily) ? 1 : 0; coach(COACH ? 'Mueve la figura a los lados y pulsa SOLTAR' : '');
+  if (G.adv) stageSetup(G.adv);
+  else { restoreAids(); G.diff = userDiff(); G.levelIndex = G.startLevel; G.level = LEVELS[G.levelIndex]; }
   if (G.daily){ var seed = hashStr(dailyKey()); RNG.p = mulberry(seed); RNG.g = mulberry(seed ^ 0x9e3779b9); } else { RNG.p = Math.random; RNG.g = Math.random; }
   G.score = 0; G.cleared = 0; G.clearedInLevel = 0; G.splitsLeft = G.diff.splits; G.rechargeAcc = 0; G.sinceGarbage = 0;
   G.streak = 0; G.bestStreak = 0; G.sinceClear = 0; G.chain = 0; G.splitsUsed = 0; G.newAch = []; PARTS.length = 0; fxEl.innerHTML = '';
@@ -1283,19 +1443,21 @@ function startGame(){
     }, i * 520);
   });
 }
-function toMenu(){
-  logGame('menu'); G.state = 'menu'; G.daily = false; G.piece = null; G.clearing = null; G.queue = []; G.level = LEVELS[G.startLevel]; resetGrid(); layout(); renderLegends(); updateHUD();
-  $('menuBest').textContent = G.best ? 'Récord: ' + G.best + ' puntos' : '';
-  renderAchs();
-  showOverlay('ovMenu');
+/* keep: no borrar la partida guardada; map: volver al mapa de la aventura en vez de a la portada */
+function toMenu(keep, map){
+  logGame('menu'); COACH = 0; coach(''); if (keep !== true) store('save', null);
+  G.state = map ? 'map' : 'menu'; G.daily = false; G.adv = null; restoreAids(); G.diff = userDiff();
+  G.piece = null; G.clearing = null; G.queue = []; G.level = LEVELS[G.startLevel]; resetGrid(); layout(); renderLegends(); updateHUD();
+  refreshMenu();
+  if (map) openMap(); else showOverlay('ovMenu');
 }
 function togglePause(){
   if (G.state === 'playing'){ G.state = 'paused'; G.softDrop = false; showOverlay('ovPause'); }
-  else if (G.state === 'paused'){ hideOverlay(); G.state = 'playing'; G.lastT = 0; }
+  else if (G.state === 'paused'){ hideOverlay(); G.state = 'playing'; G.lastT = 0; if (!G.piece) spawn(); }
 }
 function updateHUD(){
   $('hudMeter').textContent = G.level.id;
-  $('hudRows').textContent = G.cleared;
+  $('hudRows').textContent = G.adv ? G.cleared + '/' + STAGES[G.adv - 1].goal : G.cleared;
   $('hudScore').textContent = G.score;
   $('hudSpeed').textContent = '×' + speedFactor().toFixed(1).replace('.', ',');
   var pp = $('pips'), lim = streakLimit(), left = G.streak ? Math.max(0, lim - G.sinceClear) : 0, ph = '', pi;
@@ -1317,7 +1479,7 @@ function toast(msg){
 }
 
 /* ---------------- Overlays ---------------- */
-var overlay = $('overlay'), panels = ['ovMenu','ovPause','ovOver','ovLevel','ovHelp','ovBoard'];
+var overlay = $('overlay'), panels = ['ovMenu','ovIntro','ovPause','ovOver','ovLevel','ovHelp','ovBoard','ovAdv','ovStage','ovWin'];
 var helpReturn = null;
 function showOverlay(id){
   overlay.hidden = false;
@@ -1333,6 +1495,9 @@ function closeHelp(){
   if (helpReturn === 'menu') showOverlay('ovMenu');
   else if (helpReturn === 'paused') showOverlay('ovPause');
   else if (helpReturn === 'over') showOverlay('ovOver');
+  else if (helpReturn === 'map') showOverlay('ovAdv');
+  else if (helpReturn === 'stage') showOverlay('ovStage');
+  else if (helpReturn === 'won') showOverlay('ovWin');
   else hideOverlay();
   helpReturn = null;
 }
@@ -1419,13 +1584,28 @@ function toastMenu(msg){ var rb = document.getElementById('rkBox'); if (rb) rb.o
    resultado, duración y tipo de dispositivo. Sin mote, sin grupo, sin cookies ni identificadores. */
 /* Origen de la visita: ?de=wa, ?de=ig, ?de=tt, ?de=classroom… (sin marca = «directo»).
    Se guarda solo durante la visita; no identifica a nadie. */
+/* v2.2: si el enlace llega sin ?de=, se mira la marca que añaden Facebook e Instagram y la página de procedencia */
 var ORIGEN = (function(){
-  var v = '';
-  try{ var m = /[?&](?:de|utm_source)=([^&#]*)/i.exec(location.search); if (m) v = decodeURIComponent(m[1]); }catch(e){}
+  var v = '', q = '', r = '';
+  try{ q = location.search || ''; var m = /[?&](?:de|utm_source)=([^&#]*)/i.exec(q); if (m) v = decodeURIComponent(m[1]); }catch(e){}
+  if (!v && /[?&]fbclid=/i.test(q)) v = 'fb';
+  if (!v && /[?&]igsh(id)?=/i.test(q)) v = 'ig';
   v = String(v).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
   try{ if (v) sessionStorage.setItem('tr.origen', v); else v = sessionStorage.getItem('tr.origen') || ''; }catch(e){}
+  if (!v){
+    try{ r = document.referrer || ''; }catch(e){}
+    if (r && r.indexOf(location.host) < 0){
+      v = /instagram/i.test(r) ? 'ig' : /facebook|fb\.com|fb\.me/i.test(r) ? 'fb' : /tiktok/i.test(r) ? 'tt' : /whatsapp|wa\.me/i.test(r) ? 'wa'
+        : /google\./i.test(r) ? 'google' : /\/\/t\.co|twitter|x\.com/i.test(r) ? 'x' : 'web';
+      try{ sessionStorage.setItem('tr.origen', v); }catch(e){}
+    }
+  }
   return v || 'directo';
 })();
+/* Primer origen de este dispositivo y día en que empezó a jugar: sirven para saber si la gente vuelve.
+   Solo se guardan en el propio dispositivo; a la hoja llega «nuevo» o «vuelve», nada más. */
+var PRIMERO = (function(){ var p = load('origen1', ''); if (!p){ p = ORIGEN; store('origen1', p); } return p; })();
+if (!load('dia1', '')) store('dia1', (G.best > 0 || Object.keys(ACH_DONE).length) ? '2026-11-30' : today());
 function deviceKind(){
   var touch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 1, s = Math.min(screen.width || 0, screen.height || 0);
   if (!touch) return 'ordenador';
@@ -1437,13 +1617,15 @@ function logGame(fin){
   if (fin !== 'fin' && secs < 15 && !G.cleared) { r.logged = true; return; }   /* partidas abandonadas al instante: no cuentan */
   r.logged = true;
   var c = CURSOS[r.curso], q = {
-    accion:'log', curso: c ? c.n : 'manual', compas: G.level.id, dificultad: G.diff.label, modo: G.daily ? 'reto' : 'libre',
-    compases: G.cleared, puntos: G.score, duracion: secs, dispositivo: deviceKind(), fin: fin, origen: ORIGEN
+    accion:'log', curso: c ? c.n : 'manual', compas: G.level.id, dificultad: G.diff.label, modo: G.daily ? 'reto' : (G.adv ? 'aventura' : 'libre'),
+    compases: G.cleared, puntos: G.score, duracion: secs, dispositivo: deviceKind(), fin: fin, origen: ORIGEN,
+    primero: PRIMERO, jugador: load('dia1', '') === today() ? 'nuevo' : 'vuelve', fase: G.adv || ''
   };
+  if (G.daily && load('r1', '') !== today()){ q.r1 = 1; store('r1', today()); CNT.at = 0; }
   var url = RANK_URL + '?' + Object.keys(q).map(function(k){ return k + '=' + encodeURIComponent(q[k]); }).join('&') + '&_=' + Date.now();
   try{ if (window.fetch) fetch(url, {credentials:'omit', cache:'no-store', keepalive:true}).catch(function(){}); }catch(e){}
 }
-window.addEventListener('pagehide', function(){ if (G.run && !G.run.logged && G.state !== 'menu') logGame('cierre'); });
+window.addEventListener('pagehide', function(){ saveRun(); if (G.run && !G.run.logged && G.state !== 'menu') logGame('cierre'); });
 /* Ajustes rápidos por curso (pensados para jugar en casa: un escalón por debajo del aula) */
 var CURSOS = [
   {n:'1.º', level:0, diff:'suave',  aids:{ghost:true,  grid:true,  beats:true,  width:true,  colors:true}},
@@ -1493,6 +1675,247 @@ function keepAwake(){
       navigator.wakeLock.request('screen').then(function(l){ wakeLock = l; l.addEventListener('release', function(){ wakeLock = null; }); }).catch(function(){});
     }
   }catch(e){}
+}
+
+/* ================= v2.2: AVENTURA =================
+   Seis mundos (uno por curso) de cinco fases. Cada fase tiene un compás fijo, sus figuras, su velocidad y sus ayudas.
+   Estrellas: ★ limpiar los compases que pide; ★★ hacerlo con la racha indicada; ★★★ sin dividir ninguna figura.
+   Las estrellas se suman entre intentos y se guardan en el dispositivo (clave tr.adv). */
+var WORLDS = [
+  {n:'1.º', name:'Primeros compases'}, {n:'2.º', name:'Semicorcheas'}, {n:'3.º', name:'Seis por ocho'},
+  {n:'4.º', name:'Sin ayudas'}, {n:'5.º', name:'Puntillos'}, {n:'6.º', name:'Maestría'}
+];
+var NOGRID = {grid:false}, NOWIDTH = {grid:false, width:false};
+var STAGES = [
+  {w:0, name:'Negras y blancas',   lv:0, goal:3,  streak:2, speed:1.3,  pool:{ne:40, coco:25, bl:20}},
+  {w:0, name:'Llega el silencio',  lv:0, goal:4,  streak:2, speed:1.25, pool:{ne:30, coco:25, bl:12, sne:12, co:8}},
+  {w:0, name:'Tres por cuatro',    lv:1, goal:4,  streak:2, speed:1.2},
+  {w:0, name:'Cuatro por cuatro',  lv:2, goal:5,  streak:3, speed:1.15},
+  {w:0, name:'Compás a completar', lv:2, goal:6,  streak:3, speed:1.1,  g:9, splits:3, rech:4},
+  {w:1, name:'Cho-co-la-te',       lv:4, goal:3,  streak:2, speed:1.2,  pool:{ne:25, coco:25, co:15, chocolate:30}},
+  {w:1, name:'El primo y Mickey',  lv:4, goal:4,  streak:2, speed:1.15, pool:{ne:20, coco:20, co:10, chocolate:15, elprimo:18, mickey:18}},
+  {w:1, name:'Tres pulsos',        lv:5, goal:5,  streak:3, speed:1.1},
+  {w:1, name:'Cuatro pulsos',      lv:6, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4},
+  {w:1, name:'Prueba de 2.º',      lv:6, goal:7,  streak:4, speed:1,    g:7, splits:3, rech:4},
+  {w:2, name:'Mé-xi-co',           lv:3, goal:3,  streak:2, speed:1.2,  pool:{cococo:35, nep:30, co:15, blp:8}},
+  {w:2, name:'Silencios en 6/8',   lv:3, goal:4,  streak:2, speed:1.15, pool:{cococo:28, nep:24, co:14, sco:8, snep:8, blp:6}},
+  {w:2, name:'Seis por ocho',      lv:3, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4},
+  {w:2, name:'Sin rejilla',        lv:5, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4, aids:NOGRID},
+  {w:2, name:'Prueba de 3.º',      lv:6, goal:7,  streak:4, speed:1,    g:7, splits:3, rech:4, aids:NOGRID},
+  {w:3, name:'Shhh: silencios',    lv:6, goal:4,  streak:2, speed:1.1,  aids:NOGRID,
+    pool:{co:10, sco:10, ne:12, sne:10, coco:12, chocolate:10, xcolate:14, sse:6, se:6, elprimo:6, mickey:6}},
+  {w:3, name:'Sin anchura',        lv:4, goal:4,  streak:2, speed:1.1,  aids:NOWIDTH},
+  {w:3, name:'Calcula tú',         lv:5, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4, aids:NOWIDTH},
+  {w:3, name:'6/8 a ciegas',       lv:3, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4, aids:NOWIDTH},
+  {w:3, name:'Prueba de 4.º',      lv:6, goal:7,  streak:4, speed:1,    g:7, splits:3, rech:4, aids:{grid:false, width:false, colors:false}},
+  {w:4, name:'Cho-te',             lv:7, goal:3,  streak:2, speed:1.15, pool:{chote:30, ne:20, coco:15, co:10, chocolate:10}},
+  {w:4, name:'Negra con puntillo', lv:7, goal:4,  streak:2, speed:1.1,  pool:{chote:20, nep:20, co:15, ne:15, coco:10, snep:6, sco:4}},
+  {w:4, name:'Todo con puntillo',  lv:7, goal:5,  streak:3, speed:1.05, g:8, splits:3, rech:4},
+  {w:4, name:'Más deprisa',        lv:7, goal:6,  streak:3, speed:0.95, g:7, splits:3, rech:4, aids:NOGRID},
+  {w:4, name:'Prueba de 5.º',      lv:7, goal:7,  streak:4, speed:0.95, g:6, splits:2, rech:5, aids:NOWIDTH},
+  {w:5, name:'Caos en 4/4',        lv:6, goal:6,  streak:3, speed:0.85, g:4, splits:1, rech:6, lb:1.7, aids:NOGRID},
+  {w:5, name:'Caos en 6/8',        lv:3, goal:6,  streak:3, speed:0.85, g:4, splits:1, rech:6, lb:1.7, aids:NOGRID},
+  {w:5, name:'Caos con puntillo',  lv:7, goal:6,  streak:3, speed:0.85, g:5, splits:1, rech:6, lb:1.7, aids:NOGRID},
+  {w:5, name:'Sin red',            lv:7, goal:7,  streak:4, speed:0.85, g:5, splits:1, rech:6, lb:1.7, aids:{grid:false, ghost:false, width:false, colors:false}},
+  {w:5, name:'Gran final',         lv:7, goal:10, streak:5, speed:0.8,  g:4, splits:1, rech:6, lb:1.7, aids:{grid:false, ghost:false, width:false, colors:false, beats:false}}
+];
+function advData(){ var d = load('adv', {}); return (d && typeof d === 'object') ? d : {}; }
+function starsOf(mask){ return (mask & 1 ? 1 : 0) + (mask & 2 ? 1 : 0) + (mask & 4 ? 1 : 0); }
+function totalStars(){ var d = advData(), t = 0; for (var k in d) t += starsOf(d[k]); return t; }
+function stageOpen(n){
+  if (n === 1) return true;
+  var d = advData(), st = STAGES[n - 1]; if (!st) return false;
+  if (d[n - 1]) return true;
+  if ((n - 1) % 5 === 0 && st.w <= load('curso', -1)) return true;   /* tu curso abre su mundo (y los anteriores) */
+  return false;
+}
+function nextStage(){ var d = advData(), i, last = 1; for (i = 1; i <= STAGES.length; i++){ if (stageOpen(i)){ last = i; if (!d[i]) return i; } } return last; }
+function userDiff(){ var id = load('diff', 'normal'), r = DIFFS[1]; DIFFS.forEach(function(D){ if (D.id === id) r = D; }); return r; }
+function restoreAids(){
+  if (!G.savedAids) return;
+  Object.keys(AID_IDS).forEach(function(k){ A[k] = G.savedAids[k]; var el = $(AID_IDS[k]); if (el) el.checked = A[k]; });
+  G.savedAids = null;
+}
+function stageSetup(n){
+  var st = STAGES[n - 1]; if (!st) return false;
+  G.adv = n; G.levelIndex = st.lv;
+  var L = merge(LEVELS[st.lv], {}); if (st.pool) L.pool = st.pool; G.level = L;
+  G.diff = {id:'aventura', label:'Aventura', desc:'', speedMul:st.speed, garbageEvery:st.g || 0, splits:st.splits || 99, recharge:st.rech || 0, longBias:st.lb || 1, mult:1.5};
+  if (!G.savedAids) G.savedAids = merge(A, {});
+  Object.keys(AID_IDS).forEach(function(k){ A[k] = (st.aids && typeof st.aids[k] === 'boolean') ? st.aids[k] : true; });
+  return true;
+}
+function goalRows(st, mask){
+  var splitsTxt = (st.splits || 99) >= 99 ? 'sin usar DIVIDIR' : 'sin dividir ninguna figura';
+  return [
+    [1, 'Limpia ' + st.goal + ' compases'],
+    [2, '… con una racha de ' + st.streak],
+    [4, '… ' + splitsTxt]
+  ].map(function(r, i){
+    var li = document.createElement('li'); if (mask != null) li.className = (mask & r[0]) ? 'on' : 'off';
+    var s = document.createElement('span'); s.className = 's'; s.textContent = '★★★'.slice(0, i + 1);
+    li.appendChild(s); li.appendChild(document.createTextNode(r[1])); return li;
+  });
+}
+function openMap(){
+  G.state = 'map'; G.adv = null;
+  var box = $('advWorlds'), d = advData(), nx = nextStage(); box.innerHTML = '';
+  WORLDS.forEach(function(W, wi){
+    var div = document.createElement('div'), got = 0, open = false, i;
+    for (i = wi * 5 + 1; i <= wi * 5 + 5; i++){ got += starsOf(d[i] || 0); if (stageOpen(i)) open = true; }
+    div.className = 'world' + (open ? '' : ' lock');
+    div.innerHTML = '<h3><span>Mundo ' + (wi + 1) + ' · ' + W.n + '</span><small>' + got + ' / 15 ★</small></h3>';
+    var sub = document.createElement('p'); sub.className = 'wsub'; sub.textContent = W.name; div.appendChild(sub);
+    var grid = document.createElement('div'); grid.className = 'stages';
+    for (i = wi * 5 + 1; i <= wi * 5 + 5; i++) (function(n){
+      var b = document.createElement('button'), m = d[n] || 0, ok = stageOpen(n);
+      b.type = 'button'; b.className = 'stg' + (m ? ' done' : '') + (n === nx && ok ? ' next' : ''); b.disabled = !ok;
+      b.setAttribute('aria-label', 'Fase ' + n + (ok ? ', ' + starsOf(m) + ' estrellas' : ', cerrada'));
+      var nm = document.createElement('span'); nm.className = 'n'; nm.textContent = String(n); b.appendChild(nm);
+      var s = document.createElement('span'); s.className = 'st'; s.textContent = ok ? ('★★★'.slice(0, starsOf(m)) + '☆☆☆'.slice(0, 3 - starsOf(m))) : '';
+      b.appendChild(s);
+      b.addEventListener('click', function(){ openStage(n); });
+      grid.appendChild(b);
+    })(i);
+    div.appendChild(grid); box.appendChild(div);
+  });
+  showOverlay('ovAdv');
+  var cur = box.querySelector('.stg.next'); if (cur && cur.scrollIntoView){ try{ cur.scrollIntoView({block:'center'}); }catch(e){} }
+}
+function openStage(n){
+  var st = STAGES[n - 1]; if (!st || !stageOpen(n)) { openMap(); return; }
+  stageSetup(n); G.state = 'stage';
+  $('stgWorld').textContent = 'Mundo ' + (st.w + 1) + ' · ' + WORLDS[st.w].n + ' · Fase ' + n;
+  $('stgName').textContent = st.name;
+  $('stgMeter').textContent = G.level.meter + (G.level.sub === 'semicorcheas' ? ' ♬' : '');
+  var ul = $('stgGoals'), m = advData()[n] || 0; ul.innerHTML = '';
+  goalRows(st, m || null).forEach(function(li){ ul.appendChild(li); });
+  G.level && (resetGrid(), layout(), renderLegends(), updateHUD());
+  showOverlay('ovStage');
+}
+function stageGo(){
+  if (!G.adv) return;
+  if (needIntro()){ introNext = 'adv'; showOverlay('ovIntro'); return; }
+  startGame();
+}
+function winStage(){
+  var n = G.adv, st = STAGES[n - 1];
+  G.state = 'won'; G.piece = null; G.softDrop = false; logGame('superada'); COACH = 0; coach('');
+  store('save', null); markDay();
+  if (G.score > G.best){ G.best = G.score; store('best', G.best); }
+  var mask = 1 | (G.bestStreak >= st.streak ? 2 : 0) | (G.splitsUsed === 0 ? 4 : 0);
+  var d = advData(), before = d[n] || 0; d[n] = before | mask; store('adv', d);
+  var w = st.w, allW = true, i; for (i = w * 5 + 1; i <= w * 5 + 5; i++) if (!d[i]) allW = false;
+  if (allW) award('w' + (w + 1));
+  var tot = totalStars(); if (tot >= 30) award('st30'); if (tot >= STAGES.length * 3) award('st90');
+  var k = starsOf(mask);
+  $('winStars').innerHTML = '★★★'.slice(0, k) + '<span class="no">' + '★★★'.slice(0, 3 - k) + '</span>';
+  var ul = $('winGoals'); ul.innerHTML = ''; goalRows(st, mask).forEach(function(li){ ul.appendChild(li); });
+  var nl = $('winNewList'); nl.innerHTML = ''; G.newAch.forEach(function(a){ nl.appendChild(achChip(a, true)); }); $('winNew').hidden = !G.newAch.length;
+  var last = n >= STAGES.length; $('btnWinNext').textContent = last ? 'Mapa' : 'Siguiente fase';
+  sfxLevel(); fx('¡Fase superada!', 'gold'); burst(ROWS - 1, 6);
+  setTimeout(function(){ if (G.state === 'won') showOverlay('ovWin'); }, 900);
+}
+
+/* ================= v2.2: racha de días, contador del reto, evento, continuar partida ================= */
+function markDay(){
+  var t = today(), d = load('days', {last:'', n:0}); if (!d || typeof d !== 'object') d = {last:'', n:0};
+  if (d.last === t) return d.n;
+  var y = new Date(); y.setDate(y.getDate() - 1);
+  d.n = (d.last === fmtDate(y)) ? d.n + 1 : 1; d.last = t; store('days', d);
+  if (d.n >= 3) award('d3'); if (d.n >= 7) award('d7');
+  return d.n;
+}
+function dayStreak(){
+  var d = load('days', null); if (!d || !d.last) return 0;
+  var y = new Date(); y.setDate(y.getDate() - 1);
+  return (d.last === today() || d.last === fmtDate(y)) ? d.n : 0;
+}
+var CNT = {at:0, n:null, day:''};
+function fetchCount(){
+  showCount();
+  if (!RANK_URL || (Date.now() - CNT.at < 60000 && CNT.day === today())) return;
+  CNT.at = Date.now(); CNT.day = today();
+  rankCall({a:'hoy'}, function(err, d){ if (!err && d && typeof d.hoy === 'number') CNT.n = d.hoy; showCount(); });
+}
+function showCount(){
+  var n = CNT.day === today() ? CNT.n : null;
+  $('dailyCount').textContent = n ? (n === 1 ? '1 jugador hoy' : n + ' jugadores hoy') : '';
+}
+/* Evento con código de grupo público. Para otro evento basta cambiar estos datos (o poner EVENTO = null). */
+var EVENTO = {codigo:'NAVIDAD', nombre:'Reto de Navidad', desde:'2026-12-22', hasta:'2027-01-07', fin:'7 de enero'};
+function eventoActivo(){ var t = today(); return !!EVENTO && t >= EVENTO.desde && t <= EVENTO.hasta; }
+function renderEvento(){
+  var box = $('evBox'); box.hidden = !eventoActivo(); if (box.hidden) return;
+  box.innerHTML = '';
+  var p = document.createElement('div');
+  p.innerHTML = '<b>' + EVENTO.nombre + '</b> hasta el ' + EVENTO.fin + '. Juega con tu mote y el código de grupo <b>' + EVENTO.codigo +
+    '</b> y entra en la clasificación abierta de tu curso.';
+  box.appendChild(p);
+  if (RK.grupo === EVENTO.codigo && RK.alias){
+    var ok = document.createElement('div'); ok.style.marginTop = '6px'; ok.textContent = 'Ya estás dentro como «' + RK.alias + '».'; box.appendChild(ok);
+  } else {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = 'Apuntarme con ' + EVENTO.codigo;
+    b.addEventListener('click', function(){
+      RK.grupo = EVENTO.codigo; store('grupo', RK.grupo); $('rkGrupo').value = RK.grupo;
+      if (!RK.alias){ var rb = $('rkBox'); rb.open = true; var h = document.querySelector('.hint'); if (h){ h.textContent = 'Escribe tu mote (nunca tu nombre real) y a jugar.'; h.style.color = 'var(--gold)'; } try{ $('rkAlias').focus(); }catch(e){} }
+      renderEvento();
+    });
+    box.appendChild(b);
+  }
+}
+function refreshMenu(){
+  var ds = dayStreak(), mb = $('menuBest');
+  mb.innerHTML = '';
+  if (G.best) mb.appendChild(document.createTextNode('Récord: ' + G.best + ' puntos'));
+  if (ds >= 2){ var sp = document.createElement('span'); sp.className = 'ddays'; sp.textContent = (G.best ? ' · ' : '') + ds + ' días seguidos'; mb.appendChild(sp); }
+  renderAchs(); renderEvento(); fetchCount();
+  var t = totalStars(), nx = nextStage();
+  $('advInfo').textContent = t ? 'Fase ' + nx + ' · ' + t + ' de ' + (STAGES.length * 3) + ' ★' : '6 mundos, de 1.º a 6.º';
+  var sv = load('save', null), ok = sv && sv.grid && (Date.now() - (sv.when || 0)) < 7 * 864e5;
+  $('btnCont').hidden = !ok;
+  if (ok) $('contInfo').textContent = (sv.adv ? 'Aventura · fase ' + sv.adv : 'Partida libre · ' + sv.lvId) + ' · ' + sv.cleared + (sv.cleared === 1 ? ' compás' : ' compases');
+}
+/* Guardar la partida en curso (al cerrar, cambiar de app o de pestaña). El reto del día no se guarda. */
+function saveRun(){
+  try{
+    if (G.daily || !G.run) return;
+    if (['playing','paused','clearing','settling','levelup'].indexOf(G.state) < 0) return;
+    var d = serialize(); d.when = Date.now(); d.adv = G.adv || 0; d.streak = G.streak; d.bestStreak = G.bestStreak;
+    d.splitsUsed = G.splitsUsed; d.sinceClear = G.sinceClear; d.lvId = G.level.id; d.state = 'paused';
+    store('save', d);
+  }catch(e){}
+}
+function resumeSaved(){
+  var d = load('save', null); store('save', null);
+  if (!d || !d.grid){ refreshMenu(); return; }
+  G.daily = false; COACH = 0; coach('');
+  if (d.adv){ if (!stageSetup(d.adv)){ G.adv = null; refreshMenu(); return; } }
+  else {
+    if (!LEVELS[d.levelIndex]){ refreshMenu(); return; }
+    G.adv = null; restoreAids(); G.levelIndex = d.levelIndex; G.level = LEVELS[d.levelIndex]; G.startLevel = d.startLevel || 0;
+    G.diff = userDiff(); DIFFS.forEach(function(D){ if (D.id === d.diff) G.diff = D; });
+  }
+  G.score = d.score || 0; G.cleared = d.cleared || 0; G.clearedInLevel = d.clearedInLevel || 0;
+  G.splitsLeft = (d.splitsLeft != null) ? d.splitsLeft : G.diff.splits; G.rechargeAcc = d.rechargeAcc || 0; G.sinceGarbage = d.sinceGarbage || 0;
+  G.streak = d.streak || 0; G.bestStreak = d.bestStreak || 0; G.splitsUsed = d.splitsUsed || 0; G.sinceClear = d.sinceClear || 0;
+  G.chain = 0; G.newAch = []; G.clearing = null; G.softDrop = false; PARTS.length = 0; fxEl.innerHTML = ''; banner.className = ''; banner.innerHTML = '';
+  resetGrid();
+  d.grid.forEach(function(row, r){ if (r >= ROWS) return; row.forEach(function(it){
+    var s = {kind:it[0], x:it[1]}; if (!KINDS[s.kind] || !allowedKind(s.kind)) return;
+    for (var c = s.x; c < s.x + cellsOf(s.kind) && c < G.level.cols; c++) G.grid[r][c] = s;
+  }); });
+  var fr; while ((fr = fullRow()) >= 0){   /* un compás que se estaba leyendo al cerrar: cuenta como limpiado */
+    G.grid.splice(fr, 1); var e = []; for (var c = 0; c < G.level.cols; c++) e.push(null); G.grid.unshift(e);
+    G.cleared++; G.clearedInLevel++; G.score += 100;
+  }
+  G.queue = (d.queue || []).filter(function(k){ return !!KINDS[k] && allowedKind(k); }); fillQueue();
+  G.piece = (d.piece && KINDS[d.piece.kind] && allowedKind(d.piece.kind) && fits(d.piece.x, d.piece.y, cellsOf(d.piece.kind))) ? {kind:d.piece.kind, x:d.piece.x, y:d.piece.y} : null;
+  RNG.p = Math.random; RNG.g = Math.random;
+  G.run = {t0:Date.now(), logged:false, curso:load('curso', -1)}; G.runId = (G.runId || 0) + 1;
+  unlock(); layout(); renderLegends(); updateHUD();
+  if (G.adv && G.cleared >= STAGES[G.adv - 1].goal){ G.state = 'playing'; winStage(); return; }
+  G.state = 'paused'; showOverlay('ovPause');
 }
 
 /* ---------------- Entrada ---------------- */
@@ -1545,6 +1968,9 @@ document.addEventListener('keydown', function(e){
   var k = e.key;
   if (G.state === 'menu'){ if (k === 'Enter' || k === ' '){ e.preventDefault(); startGame(); } return; }
   if (G.state === 'over'){ if (k === 'Enter' || k === 'r' || k === 'R'){ e.preventDefault(); startGame(); } return; }
+  if (G.state === 'stage'){ if (k === 'Enter' || k === ' '){ e.preventDefault(); stageGo(); } return; }
+  if (G.state === 'won'){ if (k === 'Enter'){ e.preventDefault(); $('btnWinNext').click(); } return; }
+  if (G.state === 'map') return;
   if (k === 'p' || k === 'P' || k === 'Escape'){ e.preventDefault(); if (!overlay.hidden && !$('ovHelp').hidden) closeHelp(); else togglePause(); return; }
   if (k === 'm' || k === 'M'){ toggleMute(); return; }
   if (G.state !== 'playing' || !G.piece) return;
@@ -1559,16 +1985,36 @@ document.addEventListener('keydown', function(e){
 });
 document.addEventListener('keyup', function(e){ if (e.key === 'ArrowDown') G.softDrop = false; });
 document.addEventListener('pointerdown', unlock, true);
-document.addEventListener('visibilitychange', function(){ if (document.hidden && G.state === 'playing') togglePause(); });
+document.addEventListener('visibilitychange', function(){ if (document.hidden){ if (G.state === 'playing') togglePause(); saveRun(); } });
 
 function syncRk(){ RK.alias = cleanAlias($('rkAlias').value); RK.grupo = cleanGrupo($('rkGrupo').value); store('alias', RK.alias); store('grupo', RK.grupo); }
-$('btnPlay').addEventListener('click', function(){ syncRk(); G.daily = false; startGame(); });
-$('btnDaily').addEventListener('click', function(){ syncRk(); G.daily = true; startGame(); });
+var introNext = null;
+function needIntro(){ return !load('intro', 0) && !load('tuto', 0); }
+$('btnPlay').addEventListener('click', function(){ syncRk(); G.daily = false; G.adv = null; if (needIntro()){ introNext = null; showOverlay('ovIntro'); return; } startGame(); });
+$('btnIntroGo').addEventListener('click', function(){ store('intro', 1); G.daily = false; if (introNext !== 'adv') G.adv = null; introNext = null; startGame(); });
+$('btnEasy').addEventListener('click', function(){ applyCurso(0); G.daily = false; G.adv = null; startGame(); });
+$('btnDaily').addEventListener('click', function(){ syncRk(); G.daily = true; G.adv = null; startGame(); });
+$('btnAdv').addEventListener('click', function(){ syncRk(); openMap(); });
+$('btnAdvBack').addEventListener('click', function(){ G.state = 'menu'; refreshMenu(); showOverlay('ovMenu'); });
+$('btnCont').addEventListener('click', resumeSaved);
+$('btnStgGo').addEventListener('click', stageGo);
+$('btnStgMap').addEventListener('click', function(){ G.adv = null; restoreAids(); G.diff = userDiff(); openMap(); });
+$('btnWinNext').addEventListener('click', function(){ var n = G.adv; if (n && n < STAGES.length) openStage(n + 1); else toMenu(false, true); });
+$('btnWinAgain').addEventListener('click', function(){ startGame(); });
+$('btnWinMap').addEventListener('click', function(){ toMenu(false, true); });
+$('btnUp').addEventListener('click', function(){
+  var a = cleanAlias($('upAlias').value), g = cleanGrupo($('upGrupo').value), uh = $('upHint');
+  if (!a || !g){ uh.textContent = 'Escribe un mote y el código de grupo.'; uh.style.color = 'var(--warn)'; return; }
+  RK.alias = a; RK.grupo = g; store('alias', a); store('grupo', g); $('rkAlias').value = a; $('rkGrupo').value = g;
+  $('ovUp').hidden = true; $('ovTop').hidden = false;
+  $('ovTopTitle').textContent = 'Ranking ' + RK.grupo + ' · ' + tableName(G.daily);
+  loadTop($('ovTopList'), G.daily, true);
+});
 $('btnResume').addEventListener('click', togglePause);
 $('btnRestart').addEventListener('click', startGame);
 $('btnAgain').addEventListener('click', startGame);
 $('btnMenu').addEventListener('click', toMenu);
-$('btnMenu2').addEventListener('click', toMenu);
+$('btnMenu2').addEventListener('click', function(){ if (G.adv) toMenu(false, true); else toMenu(); });
 $('btnPause').addEventListener('click', function(){ unlock(); togglePause(); });
 $('btnMute').addEventListener('click', function(){ unlock(); toggleMute(); });
 $('btnFull').addEventListener('click', toggleFull);
@@ -1643,7 +2089,7 @@ function boot(data){
   $('optAuto').checked = G.auto; setMute(G.muted);
   G.level = LEVELS[G.startLevel]; resetGrid();
   refreshTheme(); layout(); renderLegends(); updateHUD();
-  if (!restore(data)) toMenu();
+  if (!restore(data)) toMenu(true);
   requestAnimationFrame(loop);
 }
 try{
@@ -1653,7 +2099,7 @@ try{
 }catch(e){ boot({}); }
 
 /* Gancho de depuración para pruebas */
-window.TR = {voice:function(){ return {ready:vReady, n:Object.keys(VBUF).length}; }, applyCurso:applyCurso, A:A, award:award, PARTS:PARTS, ACHS:ACHS, G:G, KINDS:KINDS, LEVELS:LEVELS, DIFFS:DIFFS, cellsOf:cellsOf, start:startGame, hardDrop:hardDrop, move:move, split:split, swap:swapEquivalent, layout:layout, garbage:pushGarbage, makeGarbageRow:makeGarbageRow};
+window.TR = {gameOver:function(){ gameOver(); }, STAGES:STAGES, openStage:openStage, openMap:openMap, winStage:winStage, saveRun:saveRun, resumeSaved:resumeSaved, load:load, store:store, refreshMenu:refreshMenu, voice:function(){ return {ready:vReady, n:Object.keys(VBUF).length}; }, applyCurso:applyCurso, A:A, award:award, PARTS:PARTS, ACHS:ACHS, G:G, KINDS:KINDS, LEVELS:LEVELS, DIFFS:DIFFS, cellsOf:cellsOf, start:startGame, hardDrop:hardDrop, move:move, split:split, swap:swapEquivalent, layout:layout, garbage:pushGarbage, makeGarbageRow:makeGarbageRow};
 })();
 </script>
 
