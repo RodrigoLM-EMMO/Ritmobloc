@@ -245,7 +245,19 @@ button,.key,.seg button,.stg{touch-action:manipulation}
 .big-btn.hero .cnt:empty{display:none}
 .big-btn.gold{background:var(--gold);color:#1a1405;box-shadow:0 0 22px rgba(255,210,63,.4)}
 .big-btn.cont{border-color:var(--accent);color:var(--accent)}
-#btnAdv small,#btnWinNext small{color:#08434f;font-weight:700}
+#btnAdv small,#btnCursos small,#btnWinNext small{color:#08434f;font-weight:700}
+.topbar{position:sticky;top:-24px;z-index:2;margin:-24px -22px 10px;padding:14px 22px 10px;background:var(--panel);border-bottom:1px solid var(--panel-border);
+  display:flex;align-items:center;gap:12px}
+.topbar h2{margin:0;font-size:1.4rem}
+.back{flex:none;border-radius:12px;border:1px solid var(--accent);background:var(--btn);color:var(--accent);padding:9px 14px;min-height:44px;
+  font-family:var(--font-display);font-size:.95rem}
+.cursos{display:flex;flex-direction:column;gap:8px}
+.ccard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:16px;border:1px solid var(--btn-border);background:var(--btn);color:var(--fg);padding:12px 14px;min-height:64px}
+.ccard .cn{font-family:var(--font-display);font-size:1.7rem;color:var(--accent);min-width:2.2em}
+.ccard .cd{display:flex;flex-direction:column;gap:2px;font-size:.95rem;font-weight:700}
+.ccard .cd small{font-size:.8rem;color:var(--muted);font-weight:500}
+.ccard.on{border-color:var(--gold);background:var(--gold-bg)}
+.ccard.on .cn{color:var(--gold)}
 .stg:disabled .n{opacity:.6}
 .evento{margin:14px 0 0;padding:10px 12px;border:1px solid var(--gold);border-radius:14px;background:var(--gold-bg);font-size:.92rem;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 .evento b{color:var(--gold)}
@@ -274,6 +286,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
 .stars-big .no{color:var(--btn-border);text-shadow:none}
 .stage-meter{font-family:var(--font-display);font-size:2.6rem;color:var(--accent);text-align:center;line-height:1;margin:10px 0 0}
 @media (max-width:480px){
+  .topbar{top:-18px;margin:-18px -16px 10px;padding:12px 16px 10px}
   #hud{gap:2px 9px}
   .hud-item.speed{display:none}
   .hud-item .lbl{font-size:.58rem;letter-spacing:.04em}
@@ -357,10 +370,8 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <button class="big-btn ghost cont" id="btnCont" hidden>Continuar partida<small id="contInfo"></small></button>
     <button class="big-btn hero" id="btnDaily">Reto del día<small id="dailyInfo"></small><small class="cnt" id="dailyCount"></small></button>
     <div class="evento" id="evBox" hidden></div>
-    <div class="lbl-sm">Tu curso</div>
-    <div class="seg" id="cursoSeg"></div>
-    <p class="curso-hint">¿Primera vez? Empieza en 1.º.</p>
     <button class="big-btn" id="btnAdv">Aventura<small id="advInfo"></small></button>
+    <button class="big-btn" id="btnCursos">Cursos<small id="cursoInfo"></small></button>
     <button class="big-btn ghost" id="btnPlay">Partida libre</button>
     <div class="best" id="menuBest"></div>
     <details class="more" id="moreOpts"><summary>Más opciones</summary><div class="in">
@@ -392,13 +403,12 @@ button,.key,.seg button,.stg{touch-action:manipulation}
       <li>Las <b>ayudas</b> se pueden quitar una a una: sin rejilla ni anchura hay que calcular cuánto ocupa cada figura.</li>
     </ol>
     </div></details>
-    <details class="more" id="rkBox"><summary>Ranking del grupo</summary><div class="in">
+    <details class="more" id="rkBox"><summary>Ranking</summary><div class="in">
     <div class="rk">
-      <input id="rkAlias" maxlength="10" placeholder="Tu mote" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Mote">
-      <input id="rkGrupo" maxlength="8" placeholder="Código de grupo" autocomplete="off" spellcheck="false" aria-label="Código de grupo">
+      <input id="rkAlias" maxlength="10" placeholder="Tu alias" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Alias">
       <button class="mini" id="btnTop" type="button">Clasificación</button>
     </div>
-    <p class="hint">Usa un mote, nunca tu nombre real. Sin mote y código no se envía nada.</p>
+    <p class="hint">Usa un alias, nunca tu nombre real. Sin alias no se envía nada.</p>
     </div></details>
     <details class="more" id="achBox"><summary><span id="achTitle">Logros</span></summary><div class="in">
     <div class="achs" id="achList"></div>
@@ -416,11 +426,16 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <button class="big-btn" id="btnIntroGo">A jugar</button>
   </div>
 
+  <div class="panel" id="ovCursos" hidden>
+    <div class="topbar"><button class="back" id="btnCursosBack" type="button">← Menú</button><h2>Cursos</h2></div>
+    <p class="tag">Elige tu curso y empieza a jugar: cada curso trae su compás, su velocidad y sus ayudas. ¿Primera vez? Empieza en 1.º.</p>
+    <div class="cursos" id="cursoSeg"></div>
+  </div>
+
   <div class="panel" id="ovAdv" hidden>
-    <h2>Aventura</h2>
+    <div class="topbar"><button class="back" id="btnAdvBack" type="button">← Menú</button><h2>Aventura</h2></div>
     <p class="tag">Seis mundos, uno por curso. Cada fase superada abre la siguiente, y tu curso abre su mundo. El progreso se guarda solo en este dispositivo.</p>
     <div id="advWorlds"></div>
-    <button class="big-btn ghost" id="btnAdvBack">Menú</button>
   </div>
 
   <div class="panel" id="ovStage" hidden>
@@ -465,11 +480,10 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <div id="ovUp" hidden>
       <div class="lbl-sm">Sube tu récord al ranking</div>
       <div class="rk">
-        <input id="upAlias" maxlength="10" placeholder="Tu mote" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Mote">
-        <input id="upGrupo" maxlength="8" placeholder="Código de grupo" autocomplete="off" spellcheck="false" aria-label="Código de grupo">
+        <input id="upAlias" maxlength="10" placeholder="Tu alias" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Alias">
       </div>
       <button class="big-btn gold" id="btnUp">Subir mi récord</button>
-      <p class="hint" id="upHint">Usa un mote, nunca tu nombre real. El código de grupo te lo da tu profe.</p>
+      <p class="hint" id="upHint">Usa un alias, nunca tu nombre real.</p>
     </div>
     <div id="ovTop" hidden><div class="lbl-sm" id="ovTopTitle"></div><ol class="top" id="ovTopList"></ol></div>
     <div id="ovNew" hidden><div class="lbl-sm">Logros nuevos</div><div class="achs" id="ovNewList"></div></div>
@@ -1402,14 +1416,14 @@ function gameOver(){
     if (isBest){ prev = {c:G.cleared, s:G.score}; store(dk, prev); }
     od.textContent = 'Reto del día (' + G.level.id + ', ' + G.diff.label + '): ' + (isBest ? 'nueva mejor marca de hoy, ' : 'tu mejor marca de hoy es ') + prev.c + ' compases y ' + prev.s + ' puntos.';
   }
-  var tb = $('ovTop'); tb.hidden = !(RANK_URL && RK.alias && RK.grupo) || !!st;
+  var tb = $('ovTop'); tb.hidden = !(RANK_URL && RK.alias) || !!st;
   var up = $('ovUp'); up.hidden = !(RANK_URL && !st && G.cleared > 0 && tb.hidden);
   if (!up.hidden){
-    $('upAlias').value = RK.alias; $('upGrupo').value = RK.grupo || (eventoActivo() ? EVENTO.codigo : '');
+    $('upAlias').value = RK.alias;
     var uh = $('upHint'); uh.style.color = '';
-    uh.textContent = 'Usa un mote, nunca tu nombre real. El código de grupo te lo da tu profe' + (eventoActivo() ? '; con ' + EVENTO.codigo + ' entras en el ' + EVENTO.nombre + '.' : '.');
+    uh.textContent = 'Usa un alias, nunca tu nombre real.' + (eventoActivo() ? ' Entras en la clasificación del ' + EVENTO.nombre + '.' : '');
   }
-  if (!tb.hidden){ $('ovTopTitle').textContent = 'Ranking ' + RK.grupo + ' · ' + tableName(G.daily); loadTop($('ovTopList'), G.daily, G.cleared > 0); }
+  if (!tb.hidden){ $('ovTopTitle').textContent = rankTitle() + ' · ' + tableName(G.daily); loadTop($('ovTopList'), G.daily, G.cleared > 0); }
   var rk = G.cleared >= 50 ? 'Leyenda' : G.cleared >= 35 ? 'Virtuoso' : G.cleared >= 20 ? 'Concertino' : G.cleared >= 10 ? 'Solista' : G.cleared >= 5 ? 'Músico' : 'Aprendiz';
   $('ovRank').innerHTML = '<small>Rango</small>' + rk;
   var nl = $('ovNewList'); nl.innerHTML = ''; G.newAch.forEach(function(a){ nl.appendChild(achChip(a, true)); });
@@ -1479,7 +1493,7 @@ function toast(msg){
 }
 
 /* ---------------- Overlays ---------------- */
-var overlay = $('overlay'), panels = ['ovMenu','ovIntro','ovPause','ovOver','ovLevel','ovHelp','ovBoard','ovAdv','ovStage','ovWin'];
+var overlay = $('overlay'), panels = ['ovMenu','ovIntro','ovPause','ovOver','ovLevel','ovHelp','ovBoard','ovAdv','ovStage','ovWin','ovCursos'];
 var helpReturn = null;
 function showOverlay(id){
   overlay.hidden = false;
@@ -1526,8 +1540,10 @@ function buildSegs(){
 /* ---------------- Ranking (hoja de cálculo del profesor) ---------------- */
 var RANK_URL = 'https://script.google.com/macros/s/AKfycbx5WuLOFBFk5rSf61xn0An6kwKVGY-3EpXrb7QBWID0pkdLhqUb1nzD6rtnzFpMWUG6iA/exec';
 function cleanAlias(v){ return String(v || '').replace(/[^0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 10); }
-function cleanGrupo(v){ return cleanAlias(v).replace(/ /g, '').toUpperCase().slice(0, 8); }
-var RK = {alias:cleanAlias(load('alias', '')), grupo:cleanGrupo(load('grupo', ''))};
+/* v2.2: sin códigos de grupo. Clasificación abierta para todos («TODOS»); durante el evento, una tabla nueva con su código. */
+function grupoActual(){ return eventoActivo() ? EVENTO.codigo : 'TODOS'; }
+function rankTitle(){ return eventoActivo() ? EVENTO.nombre : 'Ranking'; }
+var RK = {alias:cleanAlias(load('alias', ''))};
 function tableKey(daily){ return (daily ? 'D|' + today() + '|' : 'L|') + G.startLevel + '|' + G.diff.id; }
 function tableName(daily){ return (daily ? 'Reto del día' : 'Partida libre') + ' · ' + LEVELS[G.startLevel].id + ' · ' + G.diff.label; }
 /* Llamada al ranking: petición sin cookies (funciona aunque el alumno tenga sesión de Google abierta).
@@ -1561,27 +1577,25 @@ function renderTop(list, top){
 }
 function loadTop(list, daily, add){
   topMsg(list, add ? 'Enviando tu marca…' : 'Cargando…');
-  var pr = {g:RK.grupo, t:tableKey(daily)};
+  var pr = {g:grupoActual(), t:tableKey(daily)};
   if (add){ pr.a = 'add'; pr.n = RK.alias; pr.c = G.cleared; pr.s = G.score; pr.r = G.bestStreak; }
   rankCall(pr, function(err, d){ if (err) topMsg(list, 'No se pudo conectar con el ranking. Tu partida sigue guardada en este dispositivo.'); else renderTop(list, d.top); });
 }
 function openBoard(){
-  if (!RK.grupo){ toastMenu('Escribe primero el código de tu grupo'); return; }
-  $('bdInfo').textContent = 'Grupo ' + RK.grupo + '. Cuenta la mejor marca de cada mote, ordenada por compases limpiados.';
+  $('bdInfo').textContent = (eventoActivo() ? EVENTO.nombre + ', hasta el ' + EVENTO.fin + '. ' : 'Clasificación abierta. ') + 'Cuenta la mejor marca de cada alias, ordenada por compases limpiados.';
   $('bdT1').textContent = tableName(true); $('bdT2').textContent = tableName(false);
   showOverlay('ovBoard'); loadTop($('bdL1'), true, false); loadTop($('bdL2'), false, false);
 }
 function toastMenu(msg){ var rb = document.getElementById('rkBox'); if (rb) rb.open = true; var h = document.querySelector('.hint'); if (h){ h.textContent = msg; h.style.color = 'var(--warn)'; } }
 (function(){
-  var a = $('rkAlias'), g = $('rkGrupo'); a.value = RK.alias; g.value = RK.grupo;
-  a.addEventListener('change', function(){ RK.alias = cleanAlias(a.value); a.value = RK.alias; store('alias', RK.alias); });
-  g.addEventListener('change', function(){ RK.grupo = cleanGrupo(g.value); g.value = RK.grupo; store('grupo', RK.grupo); });
-  $('btnTop').addEventListener('click', function(){ RK.alias = cleanAlias(a.value); RK.grupo = cleanGrupo(g.value); store('alias', RK.alias); store('grupo', RK.grupo); openBoard(); });
+  var a = $('rkAlias'); a.value = RK.alias;
+  a.addEventListener('change', function(){ RK.alias = cleanAlias(a.value); a.value = RK.alias; store('alias', RK.alias); if (G.state === 'menu') renderEvento(); });
+  $('btnTop').addEventListener('click', function(){ RK.alias = cleanAlias(a.value); store('alias', RK.alias); openBoard(); });
   $('btnBoardClose').addEventListener('click', function(){ showOverlay('ovMenu'); });
 })();
 /* ---------------- Registro anónimo de partidas ----------------
    Una línea por partida en la pestaña «Partidas» de la hoja del profesor: curso, compás, dificultad, modo,
-   resultado, duración y tipo de dispositivo. Sin mote, sin grupo, sin cookies ni identificadores. */
+   resultado, duración y tipo de dispositivo. Sin alias, sin cookies ni identificadores. */
 /* Origen de la visita: ?de=wa, ?de=ig, ?de=tt, ?de=classroom… (sin marca = «directo»).
    Se guarda solo durante la visita; no identifica a nadie. */
 /* v2.2: si el enlace llega sin ?de=, se mira la marca que añaden Facebook e Instagram y la página de procedencia */
@@ -1640,15 +1654,23 @@ function applyCurso(i){
   G.startLevel = c.level; store('level', c.level); markSeg($('levelSeg'), c.level);
   DIFFS.forEach(function(D, j){ if (D.id === c.diff){ G.diff = D; store('diff', D.id); markSeg($('diffSeg'), j); } });
   Object.keys(AID_IDS).forEach(function(k){ A[k] = c.aids[k]; $(AID_IDS[k]).checked = A[k]; }); store('aids', A);
-  store('curso', i); markSeg($('cursoSeg'), i);
+  store('curso', i); markCursos(i);
   G.level = LEVELS[G.startLevel]; resetGrid(); layout(); renderLegends(); updateHUD();
 }
-function clearCurso(){ store('curso', -1); markSeg($('cursoSeg'), -1); }
+function clearCurso(){ store('curso', -1); markCursos(-1); }
+function markCursos(i){ Array.prototype.forEach.call($('cursoSeg').children, function(ch, j){ ch.className = 'ccard' + (j === i ? ' on' : ''); }); }
+var CURSO_TXT = ['Negras, blancas y silencios · sin prisa', 'Semicorcheas en 2/4', 'Semicorcheas en 3/4 · sin rejilla',
+  'Semicorcheas en 4/4 · sin anchura ni colores', 'Puntillos · modo caos', 'Puntillos · modo caos, para expertos'];
 function buildCursos(){
   var el = $('cursoSeg'), cur = load('curso', -1); el.innerHTML = '';
   CURSOS.forEach(function(c, i){
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = c.n; if (i === cur) b.className = 'on';
-    b.addEventListener('click', function(){ applyCurso(i); }); el.appendChild(b);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ccard' + (i === cur ? ' on' : '');
+    var L = LEVELS[c.level], D = null; DIFFS.forEach(function(x){ if (x.id === c.diff) D = x; });
+    b.innerHTML = '<span class="cn"></span><span class="cd"><span></span><small></small></span>';
+    b.querySelector('.cn').textContent = c.n;
+    b.querySelector('.cd span').textContent = L.id + ' · ' + (D ? D.label : '');
+    b.querySelector('.cd small').textContent = CURSO_TXT[i] || '';
+    b.addEventListener('click', function(){ applyCurso(i); playCurso(); }); el.appendChild(b);
   });
 }
 function setMute(m){
@@ -1842,26 +1864,26 @@ function showCount(){
   var n = CNT.day === today() ? CNT.n : null;
   $('dailyCount').textContent = n ? (n === 1 ? '1 jugador hoy' : n + ' jugadores hoy') : '';
 }
-/* Evento con código de grupo público. Para otro evento basta cambiar estos datos (o poner EVENTO = null). */
+/* Evento: durante esas fechas el ranking usa una tabla nueva (su código), abierta a todos.
+   Para otro evento basta cambiar estos datos (o poner EVENTO = null). */
 var EVENTO = {codigo:'NAVIDAD', nombre:'Reto de Navidad', desde:'2026-12-22', hasta:'2027-01-07', fin:'7 de enero'};
 function eventoActivo(){ var t = today(); return !!EVENTO && t >= EVENTO.desde && t <= EVENTO.hasta; }
 function renderEvento(){
   var box = $('evBox'); box.hidden = !eventoActivo(); if (box.hidden) return;
   box.innerHTML = '';
   var p = document.createElement('div');
-  p.innerHTML = '<b>' + EVENTO.nombre + '</b> hasta el ' + EVENTO.fin + '. Juega con tu mote y el código de grupo <b>' + EVENTO.codigo +
-    '</b> y entra en la clasificación abierta de tu curso.';
+  p.innerHTML = '<b>' + EVENTO.nombre + '</b> hasta el ' + EVENTO.fin + '. Clasificación nueva y abierta a todos: sube tu récord con tu alias y compite en tu curso.';
   box.appendChild(p);
-  if (RK.grupo === EVENTO.codigo && RK.alias){
-    var ok = document.createElement('div'); ok.style.marginTop = '6px'; ok.textContent = 'Ya estás dentro como «' + RK.alias + '».'; box.appendChild(ok);
+  if (RK.alias){
+    var ok = document.createElement('div'); ok.style.marginTop = '6px'; ok.textContent = 'Juegas como «' + RK.alias + '».'; box.appendChild(ok);
   } else {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.textContent = 'Apuntarme con ' + EVENTO.codigo;
-    b.addEventListener('click', function(){
-      RK.grupo = EVENTO.codigo; store('grupo', RK.grupo); $('rkGrupo').value = RK.grupo;
-      if (!RK.alias){ var rb = $('rkBox'); rb.open = true; var h = document.querySelector('.hint'); if (h){ h.textContent = 'Escribe tu mote (nunca tu nombre real) y a jugar.'; h.style.color = 'var(--gold)'; } try{ $('rkAlias').focus(); }catch(e){} }
-      renderEvento();
+    var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'mini'; b2.textContent = 'Poner mi alias';
+    b2.addEventListener('click', function(){
+      var rb = $('rkBox'); rb.open = true; var h = document.querySelector('.hint');
+      if (h){ h.textContent = 'Escribe tu alias (nunca tu nombre real) y a jugar.'; h.style.color = 'var(--gold)'; }
+      try{ $('rkAlias').focus(); }catch(e){}
     });
-    box.appendChild(b);
+    box.appendChild(b2);
   }
 }
 function refreshMenu(){
@@ -1871,6 +1893,7 @@ function refreshMenu(){
   if (ds >= 2){ var sp = document.createElement('span'); sp.className = 'ddays'; sp.textContent = (G.best ? ' · ' : '') + ds + ' días seguidos'; mb.appendChild(sp); }
   renderAchs(); renderEvento(); fetchCount();
   var t = totalStars(), nx = nextStage();
+  var ci = load('curso', -1); $('cursoInfo').textContent = CURSOS[ci] ? 'Tu curso: ' + CURSOS[ci].n : 'De 1.º a 6.º, elige el tuyo';
   $('advInfo').textContent = t ? 'Fase ' + nx + ' · ' + t + ' de ' + (STAGES.length * 3) + ' ★' : '6 mundos, de 1.º a 6.º';
   var sv = load('save', null), ok = sv && sv.grid && (Date.now() - (sv.when || 0)) < 7 * 864e5;
   $('btnCont').hidden = !ok;
@@ -1987,8 +2010,9 @@ document.addEventListener('keyup', function(e){ if (e.key === 'ArrowDown') G.sof
 document.addEventListener('pointerdown', unlock, true);
 document.addEventListener('visibilitychange', function(){ if (document.hidden){ if (G.state === 'playing') togglePause(); saveRun(); } });
 
-function syncRk(){ RK.alias = cleanAlias($('rkAlias').value); RK.grupo = cleanGrupo($('rkGrupo').value); store('alias', RK.alias); store('grupo', RK.grupo); }
+function syncRk(){ RK.alias = cleanAlias($('rkAlias').value); store('alias', RK.alias); }
 var introNext = null;
+function playCurso(){ G.daily = false; G.adv = null; if (needIntro()){ introNext = null; showOverlay('ovIntro'); return; } startGame(); }
 function needIntro(){ return !load('intro', 0) && !load('tuto', 0); }
 $('btnPlay').addEventListener('click', function(){ syncRk(); G.daily = false; G.adv = null; if (needIntro()){ introNext = null; showOverlay('ovIntro'); return; } startGame(); });
 $('btnIntroGo').addEventListener('click', function(){ store('intro', 1); G.daily = false; if (introNext !== 'adv') G.adv = null; introNext = null; startGame(); });
@@ -1996,6 +2020,8 @@ $('btnEasy').addEventListener('click', function(){ applyCurso(0); G.daily = fals
 $('btnDaily').addEventListener('click', function(){ syncRk(); G.daily = true; G.adv = null; startGame(); });
 $('btnAdv').addEventListener('click', function(){ syncRk(); openMap(); });
 $('btnAdvBack').addEventListener('click', function(){ G.state = 'menu'; refreshMenu(); showOverlay('ovMenu'); });
+$('btnCursos').addEventListener('click', function(){ syncRk(); G.state = 'map'; markCursos(load('curso', -1)); showOverlay('ovCursos'); });
+$('btnCursosBack').addEventListener('click', function(){ G.state = 'menu'; refreshMenu(); showOverlay('ovMenu'); });
 $('btnCont').addEventListener('click', resumeSaved);
 $('btnStgGo').addEventListener('click', stageGo);
 $('btnStgMap').addEventListener('click', function(){ G.adv = null; restoreAids(); G.diff = userDiff(); openMap(); });
@@ -2003,11 +2029,11 @@ $('btnWinNext').addEventListener('click', function(){ var n = G.adv; if (n && n 
 $('btnWinAgain').addEventListener('click', function(){ startGame(); });
 $('btnWinMap').addEventListener('click', function(){ toMenu(false, true); });
 $('btnUp').addEventListener('click', function(){
-  var a = cleanAlias($('upAlias').value), g = cleanGrupo($('upGrupo').value), uh = $('upHint');
-  if (!a || !g){ uh.textContent = 'Escribe un mote y el código de grupo.'; uh.style.color = 'var(--warn)'; return; }
-  RK.alias = a; RK.grupo = g; store('alias', a); store('grupo', g); $('rkAlias').value = a; $('rkGrupo').value = g;
+  var a = cleanAlias($('upAlias').value), uh = $('upHint');
+  if (!a){ uh.textContent = 'Escribe tu alias.'; uh.style.color = 'var(--warn)'; return; }
+  RK.alias = a; store('alias', a); $('rkAlias').value = a;
   $('ovUp').hidden = true; $('ovTop').hidden = false;
-  $('ovTopTitle').textContent = 'Ranking ' + RK.grupo + ' · ' + tableName(G.daily);
+  $('ovTopTitle').textContent = rankTitle() + ' · ' + tableName(G.daily);
   loadTop($('ovTopList'), G.daily, true);
 });
 $('btnResume').addEventListener('click', togglePause);
