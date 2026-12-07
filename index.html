@@ -268,6 +268,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
 .ccard .cd small{font-size:.8rem;color:var(--muted);font-weight:500}
 .ccard.on{border-color:var(--gold);background:var(--gold-bg)}
 .ccard.on .cn{color:var(--gold)}
+#retoSeg .cn{font-size:1.05rem;min-width:3.6em;letter-spacing:1px}
 .stg:disabled .n{opacity:.6}
 .evento{margin:14px 0 0;padding:10px 12px;border:1px solid var(--gold);border-radius:14px;background:var(--gold-bg);font-size:.92rem;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 .evento b{color:var(--gold)}
@@ -400,7 +401,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
       <li><b>Guardar</b> (arriba, junto a «Siguiente», o tecla C) reserva la pieza para más tarde; si ya hay una guardada, se cambian. Una vez por pieza.</li>
       <li>Cada pocas piezas sube desde abajo un <b>compás a completar</b>, con huecos que hay que rellenar con lo que falta.</li>
       <li>Limpiar compases seguidos, sin dejar pasar muchas piezas entre uno y otro, hace crecer la <b>racha</b> y da puntos extra.</li>
-      <li>En el <b>reto del día</b> todo el mundo recibe las mismas piezas en el mismo orden, sin cambio de compás: gana quien más compases limpie.</li>
+      <li>El <b>reto del día</b> tiene tres niveles: Fácil, Medio y Máster. Dentro de cada nivel todo el mundo recibe las mismas piezas en el mismo orden, con las mismas ayudas: gana quien más compases limpie.</li>
       <li>En <b>Partida libre</b> eliges compás, dificultad y ayudas. Las <b>ayudas</b> se pueden quitar una a una: sin rejilla ni anchura hay que calcular cuánto ocupa cada figura.</li>
     </ol>
     </div></details>
@@ -414,7 +415,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <details class="more" id="achBox"><summary><span id="achTitle">Logros</span></summary><div class="in">
     <div class="achs" id="achList"></div>
     </div></details>
-    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.3</span></div>
+    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.4</span></div>
   </div>
 
   <div class="panel" id="ovIntro" hidden>
@@ -429,7 +430,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
 
   <div class="panel" id="ovLibre" hidden>
     <div class="topbar"><button class="back" id="btnLibreBack" type="button">← Menú</button><h2>Partida libre</h2></div>
-    <p class="tag">Prepara la partida a tu gusto. El Reto del día usa también el compás y la dificultad que elijas aquí.</p>
+    <p class="tag">Prepara la partida a tu gusto. El Reto del día no cambia con esto: tiene sus propios niveles, Fácil, Medio y Máster.</p>
     <div class="lbl-sm">Compás</div>
     <div class="seg" id="levelSeg"></div>
     <div class="lbl-sm">Dificultad</div>
@@ -445,6 +446,12 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <div class="lbl-sm">Partida</div>
     <label class="opt"><input type="checkbox" id="optAuto" checked> Cambiar de compás solo cada 8 compases limpiados</label>
     <button class="big-btn" id="btnLibreGo" type="button" style="margin-top:16px">Jugar</button>
+  </div>
+
+  <div class="panel" id="ovReto" hidden>
+    <div class="topbar"><button class="back" id="btnRetoBack" type="button">← Menú</button><h2>Reto del día</h2></div>
+    <p class="tag">Elige nivel. En cada nivel todo el mundo juega hoy las mismas piezas, en el mismo orden y con las mismas ayudas. Te marcamos el que va con tu curso.</p>
+    <div class="cursos" id="retoSeg"></div>
   </div>
 
   <div class="panel" id="ovCursos" hidden>
@@ -516,11 +523,12 @@ button,.key,.seg button,.stg{touch-action:manipulation}
   <div class="panel" id="ovBoard" hidden>
     <h2>Clasificación</h2>
     <p class="tag" id="bdInfo"></p>
+    <div class="bdsel"><label><span class="lbl-sm">Nivel del reto</span><select id="bdRt" aria-label="Nivel del reto"></select></label></div>
+    <div class="lbl-sm" id="bdT1"></div><ol class="top" id="bdL1"></ol>
     <div class="bdsel">
       <label><span class="lbl-sm">Compás</span><select id="bdLv" aria-label="Compás"></select></label>
       <label><span class="lbl-sm">Dificultad</span><select id="bdDf" aria-label="Dificultad"></select></label>
     </div>
-    <div class="lbl-sm" id="bdT1"></div><ol class="top" id="bdL1"></ol>
     <div class="lbl-sm" id="bdT2"></div><ol class="top" id="bdL2"></ol>
     <button class="big-btn" id="btnBoardClose">Volver</button>
   </div>
@@ -562,7 +570,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
-var VERSION = '2.3';   /* subir junto con version.json en cada publicación */
+var VERSION = '2.4';   /* subir junto con version.json en cada publicación */
 
 /* ============================================================
    CONFIGURACIÓN DEL AULA (editable)
@@ -665,7 +673,15 @@ var RNG = {p:Math.random, g:Math.random};
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function fmtDate(d){ var m = d.getMonth() + 1, dd = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd; }
 function today(){ return fmtDate(new Date()); }
-function dailyKey(){ return today() + '|' + G.startLevel + '|' + G.diff.id; }
+/* v2.4: el Reto del día tiene tres niveles fijos, con compás, dificultad y ayudas propios.
+   La semilla es fecha + nivel: dentro de cada nivel, todos reciben lo mismo. */
+var ALL_AIDS = {ghost:true, grid:true, beats:true, width:true, colors:true};
+var RETOS = [
+  {id:'facil',  label:'Fácil',  lv:0, diff:'suave',  aids:ALL_AIDS, txt:'2/4 sin prisa · todas las ayudas'},
+  {id:'medio',  label:'Medio',  lv:5, diff:'normal', aids:ALL_AIDS, txt:'3/4 con semicorcheas · todas las ayudas'},
+  {id:'master', label:'Máster', lv:7, diff:'normal', aids:{ghost:true, grid:false, beats:true, width:false, colors:true}, txt:'Puntillos · sin rejilla ni anchura'}
+];
+function dailyKey(r){ r = r == null ? (G.reto || 0) : r; return today() + '|R|' + RETOS[r].id; }
 function hashStr(str){ var h = 2166136261, i; for (i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function pickKind(pool, rnd){
   var tot = 0, k, w = {};
@@ -1479,7 +1495,7 @@ function gameOver(){
   if (G.daily){
     var dk = 'd.' + dailyKey(), prev = load(dk, {c:0, s:0}), isBest = G.cleared > prev.c || (G.cleared === prev.c && G.score > prev.s);
     if (isBest){ prev = {c:G.cleared, s:G.score}; store(dk, prev); }
-    od.textContent = 'Reto del día (' + G.level.id + ', ' + G.diff.label + '): ' + (isBest ? 'nueva mejor marca de hoy, ' : 'tu mejor marca de hoy es ') + prev.c + ' compases y ' + prev.s + ' puntos.';
+    od.textContent = 'Reto del día, nivel ' + RETOS[G.reto || 0].label + ': ' + (isBest ? 'nueva mejor marca de hoy, ' : 'tu mejor marca de hoy es ') + prev.c + ' compases y ' + prev.s + ' puntos.';
   }
   var tb = $('ovTop'); tb.hidden = !(RANK_URL && RK.alias) || !!st;
   var up = $('ovUp'); up.hidden = !(RANK_URL && !st && G.cleared > 0 && tb.hidden);
@@ -1505,6 +1521,7 @@ function startGame(){
   logGame('reinicio'); unlock(); hideOverlay(); store('save', null);
   COACH = (!load('tuto', 0) && !G.daily) ? 1 : 0; coach(COACH ? 'Mueve la figura a los lados y pulsa SOLTAR' : '');
   if (G.adv) stageSetup(G.adv);
+  else if (G.daily) retoSetup(G.reto);
   else { restoreAids(); G.diff = userDiff(); G.levelIndex = G.startLevel; G.level = LEVELS[G.levelIndex]; }
   if (G.daily){ var seed = hashStr(dailyKey()); RNG.p = mulberry(seed); RNG.g = mulberry(seed ^ 0x9e3779b9); } else { RNG.p = Math.random; RNG.g = Math.random; }
   G.score = 0; G.cleared = 0; G.clearedInLevel = 0; G.splitsLeft = G.diff.splits; G.rechargeAcc = 0; G.sinceGarbage = 0;
@@ -1543,8 +1560,8 @@ function updateHUD(){
   for (pi = 0; pi < lim; pi++) ph += '<i' + (pi < left ? ' class="on"' : '') + '></i>';
   pp.innerHTML = ph;
   var hs = $('hudStreak'); hs.textContent = '×' + G.streak; if (G.streak >= 3) hs.classList.add('hot'); else hs.classList.remove('hot');
-  var db = load('d.' + dailyKey(), null);
-  $('dailyInfo').textContent = LEVELS[G.startLevel].id + ' · ' + G.diff.label + (db ? ' · tu mejor hoy: ' + db.c + ' compases' : ' · las mismas piezas para todos');
+  var dbest = null; RETOS.forEach(function(R, i){ var b = load('d.' + dailyKey(i), null); if (b && (!dbest || b.c > dbest.c)) dbest = {c:b.c, n:R.label}; });
+  $('dailyInfo').textContent = 'Fácil, Medio o Máster' + (dbest ? ' · tu mejor hoy: ' + dbest.c + ' compases en ' + dbest.n : ' · las mismas piezas para todos');
   var badge = $('splitBadge');
   badge.textContent = G.diff.splits >= 99 ? '∞' : G.splitsLeft;
   $('kSplit').className = 'key' + (G.splitsLeft <= 0 ? ' off' : '');
@@ -1558,7 +1575,7 @@ function toast(msg){
 }
 
 /* ---------------- Overlays ---------------- */
-var overlay = $('overlay'), panels = ['ovMenu','ovIntro','ovPause','ovOver','ovLevel','ovHelp','ovBoard','ovAdv','ovStage','ovWin','ovCursos','ovLibre'];
+var overlay = $('overlay'), panels = ['ovMenu','ovIntro','ovPause','ovOver','ovLevel','ovHelp','ovBoard','ovAdv','ovStage','ovWin','ovCursos','ovLibre','ovReto'];
 var helpReturn = null;
 function showOverlay(id){
   overlay.hidden = false;
@@ -1632,8 +1649,12 @@ function grupoActual(){ return eventoActivo() ? EVENTO.codigo : 'TODOS'; }
 function rankTitle(){ return eventoActivo() ? EVENTO.nombre : 'Ranking'; }
 var RK = {alias:cleanAlias(load('alias', ''))}; if (aliasBad(RK.alias)){ RK.alias = ''; store('alias', ''); }
 function diffById(id){ var r = null; DIFFS.forEach(function(D){ if (D.id === id) r = D; }); return r || DIFFS[1]; }
-function tableKey(daily, lv, df){ lv = lv == null ? G.startLevel : lv; df = df || G.diff.id; return (daily ? 'D|' + today() + '|' : 'L|') + lv + '|' + df; }
-function tableName(daily, lv, df){ lv = lv == null ? G.startLevel : lv; return (daily ? 'Reto del día de hoy' : 'Partida libre') + ' · ' + LEVELS[lv].id + ' · ' + (df ? diffById(df).label : G.diff.label); }
+/* v2.4: en el reto, «lv» es el nivel del reto (0 Fácil, 1 Medio, 2 Máster) */
+function tableKey(daily, lv, df){
+  if (daily){ var r = lv == null ? (G.reto || 0) : lv; return 'D|' + today() + '|R|' + RETOS[r].id; }
+  lv = lv == null ? G.startLevel : lv; df = df || G.diff.id; return 'L|' + lv + '|' + df;
+}
+function tableName(daily, lv, df){ if (daily) return 'Reto del día de hoy · ' + RETOS[lv == null ? (G.reto || 0) : lv].label; lv = lv == null ? G.startLevel : lv; return 'Partida libre' + ' · ' + LEVELS[lv].id + ' · ' + (df ? diffById(df).label : G.diff.label); }
 /* Llamada al ranking: petición sin cookies (funciona aunque el alumno tenga sesión de Google abierta).
    Si el navegador no tiene fetch, recurre a XMLHttpRequest. */
 function rankCall(params, cb){
@@ -1673,7 +1694,12 @@ function loadTop(list, daily, add, lv, df){
 /* v2.3: la clasificación se recorre sin salir: compás y dificultad elegibles. Cada combinación tiene su tabla. */
 var CURSO_DE_LV = {0:'1.º', 4:'2.º', 5:'3.º', 6:'4.º', 7:'5.º y 6.º'};
 function boardFill(){
-  var lv = $('bdLv'), df = $('bdDf');
+  var lv = $('bdLv'), df = $('bdDf'), rt = $('bdRt');
+  if (!rt.options.length){
+    RETOS.forEach(function(R, i){ var o = document.createElement('option'); o.value = i; o.textContent = R.label + ' · ' + R.txt; rt.appendChild(o); });
+    rt.addEventListener('change', boardLoad);
+  }
+  rt.value = String(G.daily ? (G.reto || 0) : retoPreferido());
   if (!lv.options.length){
     LEVELS.forEach(function(L, i){ var o = document.createElement('option'); o.value = i;
       o.textContent = L.id + (L.sub && L.sub !== 'puntillos' ? ' semicorcheas' : '') + (CURSO_DE_LV[i] ? ' · ' + CURSO_DE_LV[i] : ''); lv.appendChild(o); });
@@ -1684,11 +1710,12 @@ function boardFill(){
 }
 function boardLoad(){
   var lv = parseInt($('bdLv').value, 10) || 0, df = $('bdDf').value;
-  $('bdT1').textContent = tableName(true, lv, df); $('bdT2').textContent = tableName(false, lv, df);
-  loadTop($('bdL1'), true, false, lv, df); loadTop($('bdL2'), false, false, lv, df);
+  var rt = parseInt($('bdRt').value, 10) || 0;
+  $('bdT1').textContent = tableName(true, rt); $('bdT2').textContent = tableName(false, lv, df);
+  loadTop($('bdL1'), true, false, rt); loadTop($('bdL2'), false, false, lv, df);
 }
 function openBoard(){
-  $('bdInfo').textContent = (eventoActivo() ? EVENTO.nombre + ', hasta el ' + EVENTO.fin + '. ' : 'Clasificación abierta. ') + 'Cada combinación de compás y dificultad tiene su propia tabla. Cuenta la mejor marca de cada alias, ordenada por compases limpiados.';
+  $('bdInfo').textContent = (eventoActivo() ? EVENTO.nombre + ', hasta el ' + EVENTO.fin + '. ' : 'Clasificación abierta. ') + 'El reto del día tiene una tabla por nivel; la partida libre, una por compás y dificultad. Cuenta la mejor marca de cada alias, ordenada por compases limpiados.';
   boardFill(); showOverlay('ovBoard'); boardLoad();
 }
 function toastMenu(msg){ var rb = document.getElementById('rkBox'); if (rb) rb.open = true; var h = document.querySelector('.hint'); if (h){ h.textContent = msg; h.style.color = 'var(--warn)'; } }
@@ -1738,7 +1765,7 @@ function logGame(fin){
   var c = CURSOS[r.curso], q = {
     accion:'log', curso: c ? c.n : 'manual', compas: G.level.id, dificultad: G.diff.label, modo: G.daily ? 'reto' : (G.adv ? 'aventura' : 'libre'),
     compases: G.cleared, puntos: G.score, duracion: secs, dispositivo: deviceKind(), fin: fin, origen: ORIGEN,
-    primero: PRIMERO, jugador: load('dia1', '') === today() ? 'nuevo' : 'vuelve', fase: G.adv || ''
+    primero: PRIMERO, jugador: load('dia1', '') === today() ? 'nuevo' : 'vuelve', fase: G.adv || (G.daily ? RETOS[G.reto || 0].label : '')
   };
   if (G.daily && load('r1', '') !== today()){ q.r1 = 1; store('r1', today()); CNT.at = 0; }
   var url = RANK_URL + '?' + Object.keys(q).map(function(k){ return k + '=' + encodeURIComponent(q[k]); }).join('&') + '&_=' + Date.now();
@@ -1864,6 +1891,32 @@ function restoreAids(){
   Object.keys(AID_IDS).forEach(function(k){ A[k] = G.savedAids[k]; var el = $(AID_IDS[k]); if (el) el.checked = A[k]; });
   G.savedAids = null;
 }
+/* v2.4: nivel del reto que se marca: el que va con el curso (1.º Fácil; 2.º a 4.º Medio; 5.º y 6.º Máster);
+   sin curso, el último elegido; si no, Fácil */
+function retoPreferido(){
+  var c = load('curso', -1); if (c >= 0) return c === 0 ? 0 : c <= 3 ? 1 : 2;
+  var r = load('reto', -1); return (r >= 0 && r < RETOS.length) ? r : 0;
+}
+function retoSetup(r){
+  var R = RETOS[r] || RETOS[0];
+  G.levelIndex = R.lv; G.level = LEVELS[R.lv]; G.diff = diffById(R.diff);
+  if (!G.savedAids) G.savedAids = merge(A, {});
+  Object.keys(AID_IDS).forEach(function(k){ A[k] = R.aids[k] !== false; });
+}
+function buildRetos(){
+  var el = $('retoSeg'), marca = retoPreferido(); el.innerHTML = '';
+  RETOS.forEach(function(R, i){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ccard' + (i === marca ? ' on' : '');
+    b.innerHTML = '<span class="cn"></span><span class="cd"><span></span><small></small></span>';
+    b.querySelector('.cn').textContent = ['★','★★','★★★'][i];
+    var best = load('d.' + dailyKey(i), null);
+    b.querySelector('.cd span').textContent = R.label + (best ? ' · tu mejor hoy: ' + best.c + (best.c === 1 ? ' compás' : ' compases') : '');
+    b.querySelector('.cd small').textContent = R.txt;
+    b.addEventListener('click', function(){ G.reto = i; store('reto', i); G.daily = true; G.adv = null; startGame(); });
+    el.appendChild(b);
+  });
+}
+function openRetos(){ syncRk(); buildRetos(); showOverlay('ovReto'); }
 function stageSetup(n){
   var st = STAGES[n - 1]; if (!st) return false;
   G.adv = n; G.levelIndex = st.lv;
@@ -2128,7 +2181,8 @@ $('btnLibreBack').addEventListener('click', function(){ G.state = 'menu'; refres
 $('btnLibreGo').addEventListener('click', function(){ G.daily = false; G.adv = null; if (needIntro()){ introNext = null; showOverlay('ovIntro'); return; } startGame(); });
 $('btnIntroGo').addEventListener('click', function(){ store('intro', 1); G.daily = false; if (introNext !== 'adv') G.adv = null; introNext = null; startGame(); });
 $('btnEasy').addEventListener('click', function(){ applyCurso(0); G.daily = false; G.adv = null; startGame(); });
-$('btnDaily').addEventListener('click', function(){ syncRk(); G.daily = true; G.adv = null; startGame(); });
+$('btnDaily').addEventListener('click', openRetos);
+$('btnRetoBack').addEventListener('click', function(){ showOverlay('ovMenu'); });
 $('btnAdv').addEventListener('click', function(){ syncRk(); openMap(); });
 $('btnAdvBack').addEventListener('click', function(){ G.state = 'menu'; refreshMenu(); showOverlay('ovMenu'); });
 $('btnCursos').addEventListener('click', function(){ syncRk(); G.state = 'map'; markCursos(load('curso', -1)); showOverlay('ovCursos'); });
