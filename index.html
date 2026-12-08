@@ -50,6 +50,7 @@ button.hud-item.hold.used{opacity:.45}
 @media (max-width:480px){ .hud-item.hold canvas{width:56px} }
 #btnLibreGo{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 18px var(--panel)}
 .bdsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.bdsel.one{grid-template-columns:1fr}
 .bdsel label{display:flex;flex-direction:column;gap:4px;min-width:0}
 .bdsel select{font:inherit;font-size:1rem;border-radius:12px;border:1px solid var(--btn-border);background:var(--btn);color:var(--btn-fg);padding:10px 10px;min-height:44px;width:100%}
 .upd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:14px;border:1px solid var(--gold);color:var(--gold);font-size:.9rem}
@@ -274,6 +275,8 @@ button,.key,.seg button,.stg{touch-action:manipulation}
 .evento b{color:var(--gold)}
 .evento .mini{margin-top:8px;width:100%;border-color:var(--gold);color:var(--gold)}
 .ddays{color:var(--gold);font-weight:700}
+#ovUp{border:1px solid var(--gold);border-radius:14px;background:var(--gold-bg);padding:12px;margin:10px 0 12px}
+.up-msg{font-weight:700;color:var(--fg);text-align:justify;margin:0 0 8px;line-height:1.35}
 #ovUp .rk{margin-top:2px}
 #ovUp .big-btn{margin-top:10px}
 .world{border:1px solid var(--btn-border);border-radius:14px;padding:10px 12px;margin-top:10px;background:var(--board)}
@@ -415,7 +418,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <details class="more" id="achBox"><summary><span id="achTitle">Logros</span></summary><div class="in">
     <div class="achs" id="achList"></div>
     </div></details>
-    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.4</span></div>
+    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.6</span></div>
   </div>
 
   <div class="panel" id="ovIntro" hidden>
@@ -499,19 +502,19 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <p class="tag" id="ovDaily" hidden></p>
     <p class="tag" id="ovWhy">Se ha llenado el tablero. Las filas que no sumaban el compás se han ido acumulando.</p>
     <p class="tag tip" id="ovTip" hidden></p>
+    <div id="ovUp" hidden>
+      <div class="up-msg" id="upMsg">Pon un alias y sube tu marca al ranking.</div>
+      <div class="rk">
+        <input id="upAlias" maxlength="10" placeholder="Tu alias" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Alias">
+      </div>
+      <button class="big-btn gold" id="btnUp">Entrar en el ranking</button>
+      <p class="hint" id="upHint">Usa un alias, nunca tu nombre real.</p>
+    </div>
     <div class="stats">
       <div class="stat"><div class="v" id="ovRows">0</div><div class="l">Compases</div></div>
       <div class="stat"><div class="v" id="ovScore">0</div><div class="l">Puntos</div></div>
       <div class="stat"><div class="v" id="ovStreak">0</div><div class="l">Mejor racha</div></div>
       <div class="stat"><div class="v" id="ovBest">0</div><div class="l">Récord</div></div>
-    </div>
-    <div id="ovUp" hidden>
-      <div class="lbl-sm">Sube tu récord al ranking</div>
-      <div class="rk">
-        <input id="upAlias" maxlength="10" placeholder="Tu alias" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Alias">
-      </div>
-      <button class="big-btn gold" id="btnUp">Subir mi récord</button>
-      <p class="hint" id="upHint">Usa un alias, nunca tu nombre real.</p>
     </div>
     <div id="ovTop" hidden><div class="lbl-sm" id="ovTopTitle"></div><ol class="top" id="ovTopList"></ol></div>
     <div id="ovNew" hidden><div class="lbl-sm">Logros nuevos</div><div class="achs" id="ovNewList"></div></div>
@@ -523,7 +526,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
   <div class="panel" id="ovBoard" hidden>
     <h2>Clasificación</h2>
     <p class="tag" id="bdInfo"></p>
-    <div class="bdsel"><label><span class="lbl-sm">Nivel del reto</span><select id="bdRt" aria-label="Nivel del reto"></select></label></div>
+    <div class="bdsel one"><label><span class="lbl-sm">Nivel del reto</span><select id="bdRt" aria-label="Nivel del reto"></select></label></div>
     <div class="lbl-sm" id="bdT1"></div><ol class="top" id="bdL1"></ol>
     <div class="bdsel">
       <label><span class="lbl-sm">Compás</span><select id="bdLv" aria-label="Compás"></select></label>
@@ -570,7 +573,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
-var VERSION = '2.4';   /* subir junto con version.json en cada publicación */
+var VERSION = '2.6';   /* subir junto con version.json en cada publicación */
 
 /* ============================================================
    CONFIGURACIÓN DEL AULA (editable)
@@ -1256,6 +1259,13 @@ function spawn(){
   if (G.diff.garbageEvery && G.sinceGarbage >= G.diff.garbageEvery){
     G.sinceGarbage = 0;
     if (!pushGarbage()) return;
+    /* v2.6: al subir el compás a completar, lo que quede encima de un hueco cae (antes se quedaba flotando).
+       Si al caer se completa un compás, se lee y se limpia como cualquier otro, sin premio de cadena. */
+    if (settle()){
+      G.piece = null; G.chain = -1; G.state = 'settling'; SETTLE.until = performance.now() + SETTLE.dur;
+      setTimeout(function(){ if (G.state !== 'settling') return; sfxLock(); afterSettle(); }, SETTLE.dur + 40);
+      return;
+    }
   }
   var kind = G.queue.shift(); fillQueue();
   var len = cellsOf(kind), x = Math.floor((G.level.cols - len) / 2);
@@ -1500,7 +1510,7 @@ function gameOver(){
   var tb = $('ovTop'); tb.hidden = !(RANK_URL && RK.alias) || !!st;
   var up = $('ovUp'); up.hidden = !(RANK_URL && !st && G.cleared > 0 && tb.hidden);
   if (!up.hidden){
-    $('upAlias').value = RK.alias;
+    $('upAlias').value = RK.alias; upInvite();
     var uh = $('upHint'); uh.style.color = '';
     uh.textContent = 'Usa un alias, nunca tu nombre real.' + (eventoActivo() ? ' Entras en la clasificación del ' + EVENTO.nombre + '.' : '');
   }
@@ -1685,6 +1695,20 @@ function renderTop(list, top){
     list.appendChild(li);
   });
 }
+/* v2.5: al acabar sin alias, se calcula el puesto que tendría la marca y se invita a entrar */
+function upInvite(){
+  var msg = $('upMsg'), run = G.runId, c = G.cleared, s = G.score, daily = G.daily, nom = daily ? 'hoy en el Reto ' + RETOS[G.reto || 0].label : 'en esta tabla';
+  var cc = c + (c === 1 ? ' compás' : ' compases');
+  msg.textContent = 'Pon un alias y sube tu marca al ranking.';
+  rankCall({g:grupoActual(), t:tableKey(daily)}, function(err, d){
+    if (err || !d || G.runId !== run || $('ovUp').hidden) return;
+    var top = (d.top || []).filter(function(t){ return !aliasBad(t.n); }), pos = 1;
+    top.forEach(function(t){ if (t.c > c || (t.c === c && t.s >= s)) pos++; });
+    if (!top.length) msg.textContent = 'Nadie ha subido marca todavía ' + nom + ': con ' + cc + ' irías 1.º. Pon un alias y entra.';
+    else if (pos <= 10) msg.textContent = 'Con ' + cc + ' irías ' + pos + '.º ' + nom + '. Pon un alias y entra.';
+    else msg.textContent = 'Pon un alias y sube tu marca: cada día hay clasificación nueva.';
+  });
+}
 function loadTop(list, daily, add, lv, df){
   topMsg(list, add ? 'Enviando tu marca…' : 'Cargando…');
   var pr = {g:grupoActual(), t:tableKey(daily, lv, df)};
@@ -1696,7 +1720,7 @@ var CURSO_DE_LV = {0:'1.º', 4:'2.º', 5:'3.º', 6:'4.º', 7:'5.º y 6.º'};
 function boardFill(){
   var lv = $('bdLv'), df = $('bdDf'), rt = $('bdRt');
   if (!rt.options.length){
-    RETOS.forEach(function(R, i){ var o = document.createElement('option'); o.value = i; o.textContent = R.label + ' · ' + R.txt; rt.appendChild(o); });
+    RETOS.forEach(function(R, i){ var o = document.createElement('option'); o.value = i; o.textContent = R.label; rt.appendChild(o); });
     rt.addEventListener('change', boardLoad);
   }
   rt.value = String(G.daily ? (G.reto || 0) : retoPreferido());
@@ -2087,6 +2111,7 @@ function resumeSaved(){
     var s = {kind:it[0], x:it[1]}; if (!KINDS[s.kind] || !allowedKind(s.kind)) return;
     for (var c = s.x; c < s.x + cellsOf(s.kind) && c < G.level.cols; c++) G.grid[r][c] = s;
   }); });
+  settle();   /* v2.6: partidas guardadas con piezas flotando */
   var fr; while ((fr = fullRow()) >= 0){   /* un compás que se estaba leyendo al cerrar: cuenta como limpiado */
     G.grid.splice(fr, 1); var e = []; for (var c = 0; c < G.level.cols; c++) e.push(null); G.grid.unshift(e);
     G.cleared++; G.clearedInLevel++; G.score += 100;
