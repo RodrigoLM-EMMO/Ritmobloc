@@ -125,6 +125,15 @@ button.hud-item.hold.used{opacity:.45}
 @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
 .syl.rest{font-style:italic}
 .foot b{font-weight:700;color:var(--fg)}
+/* v2.8: redes en la portada */
+.social{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:10px;color:var(--muted)}
+.social a{color:var(--muted);display:inline-flex;padding:6px;border-radius:10px}
+.social a:hover,.social a:focus-visible{color:var(--fg)}
+.social .dom{font-size:.78rem;letter-spacing:.02em}
+/* v2.8: invitación a la Aventura */
+.big-btn.invite{box-shadow:inset 0 0 0 2px var(--warn),0 0 18px rgba(57,230,255,.25)}
+#btnTryAdv small{color:#0b2a33}
+.big-btn .nuevo{display:inline-block;font-size:.62rem;letter-spacing:.06em;background:var(--warn);color:#1a0505;border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:middle;font-family:system-ui,sans-serif;font-weight:800}
 @media (prefers-reduced-motion:reduce){ .shake{animation:none} }
 
 /* Celebración */
@@ -398,6 +407,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <div class="best" id="menuBest"></div>
     <details class="more" id="moreOpts"><summary>Sonido</summary><div class="in">
     <label class="opt"><input type="checkbox" id="optSound" checked> Sonido</label>
+    <label class="opt"><input type="checkbox" id="optMusic" checked> Música en el menú</label>
     <label class="opt"><input type="checkbox" id="optVoice" checked> Voz del profe en las sílabas</label>
     <label class="opt"><input type="checkbox" id="optLand"> Decir cada figura al posarla</label>
     </div></details>
@@ -423,7 +433,12 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <details class="more" id="achBox"><summary><span id="achTitle">Logros</span></summary><div class="in">
     <div class="achs" id="achList"></div>
     </div></details>
-    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.7</span></div>
+    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.9</span></div>
+    <div class="social">
+      <a href="https://www.instagram.com/ritmobloc/" target="_blank" rel="noopener" aria-label="Ritmobloc en Instagram" id="lnkIg"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a>
+      <a href="https://www.tiktok.com/@ritmobloc" target="_blank" rel="noopener" aria-label="Ritmobloc en TikTok" id="lnkTt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14 3h3c.3 2.2 1.7 3.6 4 4v3c-1.6 0-3-.5-4-1.2V15a6 6 0 1 1-6-6v3.1a3 3 0 1 0 3 2.9V3z" fill="currentColor"/></svg></a>
+      <span class="dom">ritmobloc.com</span>
+    </div>
   </div>
 
   <div class="panel" id="ovIntro" hidden>
@@ -526,6 +541,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <div id="ovNew" hidden><div class="lbl-sm">Logros nuevos</div><div class="achs" id="ovNewList"></div></div>
     <button class="big-btn" id="btnEasy" hidden>Probar más despacio</button>
     <button class="big-btn" id="btnAgain">Otra vez</button>
+    <button class="big-btn invite" id="btnTryAdv" hidden>Prueba la Aventura<small>30 fases, un jefe en cada mundo</small></button>
     <button class="big-btn ghost" id="btnMenu2">Menú</button>
   </div>
 
@@ -579,7 +595,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
-var VERSION = '2.7';   /* subir junto con version.json en cada publicación */
+var VERSION = '2.9';   /* subir junto con version.json en cada publicación */
 
 /* ============================================================
    CONFIGURACIÓN DEL AULA (editable)
@@ -678,7 +694,15 @@ function splitOf(kind){
 }
 /* Azar: normal en partida libre; con semilla (fecha + compás + dificultad) en el reto del día,
    con una serie para las piezas y otra para los compases a completar. */
-var RNG = {p:Math.random, g:Math.random};
+var RNG = {p:Math.random, g:Math.random, np:0, ng:0};
+/* v2.9: generadores con semilla que cuentan sus tiradas, para poder retomar la secuencia al continuar una partida guardada */
+function rngSeed(seed, np, ng){
+  var a = mulberry(seed), b = mulberry(seed ^ 0x9e3779b9), i;
+  RNG.np = 0; RNG.ng = 0;
+  RNG.p = function(){ RNG.np++; return a(); }; RNG.g = function(){ RNG.ng++; return b(); };
+  for (i = 0; i < (np || 0); i++) RNG.p(); for (i = 0; i < (ng || 0); i++) RNG.g();
+}
+function jefeSeed(n){ var st = STAGES[n - 1]; return hashStr('adv|' + n + '|jefe' + (st.ps || '')); }
 function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function fmtDate(d){ var m = d.getMonth() + 1, dd = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd; }
 function today(){ return fmtDate(new Date()); }
@@ -1183,7 +1207,7 @@ function voiceKey(kind, abs, L){
   if (kind === 'se') return 's_' + posSyl('se', abs, L);
   return VOICE_OF[kind] || null;
 }
-function unlock(){ var a = audio(); if (a && a.state === 'suspended'){ try{ a.resume(); }catch(e){} } if (a) loadVoices(); }
+function unlock(){ var a = audio(); if (a && a.state === 'suspended'){ try{ a.resume().then(musicSync, function(){}); }catch(e){} } if (a) loadVoices(); musicSync(); }
 function tone(t, freq, dur, gain, type, slideTo){
   if (G.muted || !AC) return;
   try{
@@ -1198,6 +1222,72 @@ function tone(t, freq, dur, gain, type, slideTo){
   }catch(e){}
 }
 function now(){ return AC ? AC.currentTime : 0; }
+/* v2.9: música del menú = borrador MIDI elegido por Rodri (PROMO/03 AUDIO/Musica del menu/Ritmobloc-menu-borrador.mid), nota a nota.
+   110 bpm, 8 compases de 2/4 (64 semicorcheas, 8,7 s por vuelta). Sintetizada aquí mismo, sin archivo de audio.
+   Suena solo en menús; callada en la partida y en la pantalla de fin. Respeta el botón de sonido. */
+var MUS_BPM = 110, MUS_S16 = 60 / MUS_BPM / 4, MUS_LEN = 64;
+/* [semicorchea de inicio (0-63), duración en semicorcheas, nota MIDI] */
+var MUS_MEL = [[0,1,74],[1,1,74],[2,1,72],[3,1,70],[4,2,69],[6,2,70],[8,1,72],[9,1,72],[10,1,70],[11,1,69],[12,4,67],[16,1,74],[17,1,74],[18,1,75],[19,1,74],[20,2,72],[22,2,70],[24,2,69],[26,2,66],[28,4,67],[32,2,79],[34,1,77],[35,1,75],[36,2,74],[38,2,72],[40,2,75],[42,1,74],[43,1,72],[44,4,70],[48,2,72],[50,1,70],[51,1,69],[52,2,67],[54,2,69],[56,2,70],[58,2,69],[60,4,67]];
+var MUS_BASS = [[0,2,31],[2,2,43],[4,2,31],[6,2,43],[8,2,31],[10,2,43],[12,2,34],[14,2,38],[16,1,39],[17,1,43],[18,1,39],[19,1,45],[20,1,39],[21,1,43],[22,1,46],[23,1,39],[24,2,45],[26,2,38],[28,4,31],[32,2,39],[34,2,51],[36,2,39],[38,2,51],[40,2,36],[42,2,48],[44,2,36],[46,2,39],[48,2,38],[50,2,50],[52,2,38],[54,2,50],[56,2,31],[58,2,38],[60,4,31]];
+/* [semicorchea de inicio, golpe] */
+var MUS_DRUM = [[0,'kick'],[0,'hat'],[2,'hat'],[4,'snare'],[4,'hat'],[6,'hat'],[8,'kick'],[8,'hat'],[10,'hat'],[12,'snare'],[12,'hat'],[14,'hat'],[16,'kick'],[16,'hat'],[18,'hat'],[20,'snare'],[20,'hat'],[22,'hat'],[24,'kick'],[24,'hat'],[26,'hat'],[28,'snare'],[28,'hat'],[30,'hat'],[32,'kick'],[32,'hat'],[34,'hat'],[36,'snare'],[36,'hat'],[38,'hat'],[40,'kick'],[40,'hat'],[42,'hat'],[44,'snare'],[44,'hat'],[46,'hat'],[48,'kick'],[48,'hat'],[50,'hat'],[52,'snare'],[52,'hat'],[54,'hat'],[56,'kick'],[58,'kick'],[60,'snare'],[61,'snare'],[62,'snare'],[63,'snare']];
+var MUS_AT = (function(){ var at = [], i; for (i = 0; i < MUS_LEN; i++) at.push({m:[], b:[], d:[]});
+  MUS_MEL.forEach(function(n){ at[n[0]].m.push(n); }); MUS_BASS.forEach(function(n){ at[n[0]].b.push(n); }); MUS_DRUM.forEach(function(n){ at[n[0]].d.push(n[1]); }); return at; })();
+function musFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function musNoise(ctx){
+  if (ctx._rbNoise) return ctx._rbNoise;
+  var n = Math.floor(ctx.sampleRate * 0.3), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0), s = 22222;
+  for (var i = 0; i < n; i++){ s = (s * 16807) % 2147483647; d[i] = (s / 2147483647) * 2 - 1; }
+  ctx._rbNoise = b; return b;
+}
+function musNote(ctx, dest, t, f, dur, gain, type){
+  var o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.006);
+  g.gain.setValueAtTime(gain, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.02);
+}
+function musHit(ctx, dest, t, kind){
+  if (kind === 'kick'){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + 0.18); return;
+  }
+  var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g2 = ctx.createGain(), hat = kind === 'hat';
+  s.buffer = musNoise(ctx); f.type = 'highpass'; f.frequency.value = hat ? 7000 : 1500;
+  var len = hat ? 0.04 : 0.14;
+  g2.gain.setValueAtTime(hat ? 0.18 : 0.45, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  s.connect(f); f.connect(g2); g2.connect(dest); s.start(t); s.stop(t + len + 0.02);
+}
+/* toca la semicorchea i (0-63) del bucle de 8 compases en el instante t */
+function musStep(ctx, dest, i, t){
+  var st = MUS_AT[i % MUS_LEN];
+  st.m.forEach(function(n){ musNote(ctx, dest, t, musFreq(n[2]), n[1] * MUS_S16 * 0.9, 0.16, 'square'); });
+  st.b.forEach(function(n){ musNote(ctx, dest, t, musFreq(n[2]), n[1] * MUS_S16 * 0.9, 0.42, 'triangle'); });
+  st.d.forEach(function(k){ musHit(ctx, dest, t, k); });
+}
+
+var MUS = {on:false, timer:null, next:0, step:0, bus:null}, MENU_PANELS = ['ovMenu','ovAdv','ovStage','ovCursos','ovLibre','ovBoard','ovReto'], curPanel = '';
+function musicWanted(){ return !G.muted && load('music', 1) && !overlay.hidden && MENU_PANELS.indexOf(curPanel) >= 0 && !document.hidden; }
+function musicSync(){
+  var want = musicWanted() && AC && AC.state === 'running';
+  if (want && !MUS.on){
+    try{
+      MUS.on = true; MUS.step = 0; MUS.next = AC.currentTime + 0.12;
+      MUS.bus = AC.createGain(); MUS.bus.gain.setValueAtTime(0.0001, AC.currentTime); MUS.bus.gain.exponentialRampToValueAtTime(0.12, AC.currentTime + 1.2);
+      MUS.bus.connect(AC.destination);
+      MUS.timer = setInterval(function(){
+        if (!MUS.on) return;
+        if (MUS.next < AC.currentTime) MUS.next = AC.currentTime + 0.05;
+        while (MUS.next < AC.currentTime + 0.3){ try{ musStep(AC, MUS.bus, MUS.step, MUS.next); }catch(e){} MUS.next += MUS_S16; MUS.step = (MUS.step + 1) % MUS_LEN; }
+      }, 60);
+    }catch(e){ MUS.on = false; }
+  } else if (!want && MUS.on){
+    MUS.on = false; clearInterval(MUS.timer); var b = MUS.bus; MUS.bus = null;
+    try{ var t = AC.currentTime; b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value, t); b.gain.exponentialRampToValueAtTime(0.0001, t + 0.25); setTimeout(function(){ try{ b.disconnect(); }catch(e){} }, 400); }catch(e){}
+  }
+}
 function clickNote(t){ tone(t, 1150, 0.12, 0.55, 'sine', 640); tone(t, 2300, 0.03, 0.12, 'square'); }
 function clickBeat(t, accent){ tone(t, accent ? 196 : 147, 0.1, accent ? 0.26 : 0.15, 'sine'); }
 function sfxLock(){ if (!AC) return; tone(now(), 110, 0.05, 0.1, 'triangle'); }
@@ -1356,9 +1446,13 @@ function posSyl(kind, abs, L){
   if (kind === 'se') return ['cho','co','la','te'][off] || 'cho';
   return ['cho','co','co','te'][off] || 'cho';
 }
+/* v2.9: tempo de lectura fijable desde la dirección (?tempo=92), para grabar vídeos a tempo con el jingle.
+   Sin el parámetro, el juego lee a 80 (pulso de 0,75 s), como siempre. Admite de 60 a 132. No se guarda: solo vale mientras esté en la dirección. */
+var READ_BPM = (function(){ try{ var m = /[?&]tempo=(\d{2,3})(?:[&#]|$)/i.exec(location.search || ''), v = m ? parseInt(m[1], 10) : 0; return (v >= 60 && v <= 132) ? v : 0; }catch(e){ return 0; } })();
+var READ_K = READ_BPM ? 80 / READ_BPM : 1;
 function startClear(row){
   G.softDrop = false;
-  var L = G.level, cols = L.cols, cs = L.cell, sd = L.eighth / 2, segs = [], events = [], beats = [], c;
+  var L = G.level, cols = L.cols, cs = L.cell, sd = L.eighth / 2 * READ_K, segs = [], events = [], beats = [], c;
   for (c = 0; c < cols; c++){ var s = G.grid[row][c]; if (s && s.x === c) segs.push(s); }
   segs.forEach(function(s){
     var k = KINDS[s.kind], base = s.x * cs, syl = (s.kind === 'co' || s.kind === 'se') ? [[0, posSyl(s.kind, base, L)]] : (SILABAS[s.kind] || []);
@@ -1535,6 +1629,7 @@ function gameOver(){
     ? 'Pista: cada fila tiene que sumar justo un compás. Si una figura no cabe, pártela con DIVIDIR (½) o cámbiala con EQUIVALENTE (⇄).'
     : 'Pista: cada fila tiene que sumar justo un compás. Prueba primero en 2/4 y sin prisa: se aprende en dos partidas.';
   $('btnAgain').className = easy.hidden ? 'big-btn' : 'big-btn ghost';
+  $('btnTryAdv').hidden = !!st || totalStars() > 0;
   showOverlay('ovOver');
 }
 function startGame(){
@@ -1545,8 +1640,8 @@ function startGame(){
   else { restoreAids(); G.diff = userDiff(); G.levelIndex = G.startLevel; G.level = LEVELS[G.levelIndex]; }
   var stM = G.adv ? STAGES[G.adv - 1] : null;
   if (G.daily){ var seed = hashStr(dailyKey()); RNG.p = mulberry(seed); RNG.g = mulberry(seed ^ 0x9e3779b9); }
-  else if (stM && stM.mess === 'jefe'){ var sj = hashStr('adv|' + G.adv + '|jefe' + (stM.ps || '')); RNG.p = mulberry(sj); RNG.g = mulberry(sj ^ 0x9e3779b9); }
-  else { RNG.p = Math.random; RNG.g = Math.random; }
+  else if (stM && stM.mess === 'jefe') rngSeed(jefeSeed(G.adv));
+  else { RNG.p = Math.random; RNG.g = Math.random; RNG.np = 0; RNG.ng = 0; }
   G.score = 0; G.cleared = 0; G.clearedInLevel = 0; G.splitsLeft = G.diff.splits; G.rechargeAcc = 0; G.sinceGarbage = 0;
   G.streak = 0; G.bestStreak = 0; G.sinceClear = 0; G.chain = 0; G.splitsUsed = 0; G.newAch = []; PARTS.length = 0; fxEl.innerHTML = '';
   resetGrid(); G.messTotal = 0; G.messDone = false; if (stM && stM.mess) buildMess(G.adv);
@@ -1604,10 +1699,11 @@ function toast(msg){
 var overlay = $('overlay'), panels = ['ovMenu','ovIntro','ovPause','ovOver','ovLevel','ovHelp','ovBoard','ovAdv','ovStage','ovWin','ovCursos','ovLibre','ovReto'];
 var helpReturn = null;
 function showOverlay(id){
-  overlay.hidden = false;
+  overlay.hidden = false; curPanel = id;
   panels.forEach(function(p){ $(p).hidden = (p !== id); });
+  musicSync();
 }
-function hideOverlay(){ overlay.hidden = true; }
+function hideOverlay(){ overlay.hidden = true; curPanel = ''; musicSync(); }
 function openHelp(){
   if (G.state === 'playing'){ G.state = 'paused'; G.softDrop = false; helpReturn = 'paused'; }
   else helpReturn = G.state;
@@ -1850,6 +1946,7 @@ function setMute(m){
   G.muted = m; store('muted', m); $('optSound').checked = !m;
   var w = document.querySelector('#icoSound .wave'); if (w) w.style.opacity = m ? '0.25' : '1';
   $('btnMute').setAttribute('aria-pressed', m ? 'true' : 'false');
+  if (typeof musicSync === 'function') musicSync();
 }
 function toggleMute(){ setMute(!G.muted); }
 function toggleFull(){
@@ -2164,7 +2261,10 @@ function refreshMenu(){
   renderAchs(); renderEvento(); fetchCount();
   var t = totalStars(), nx = nextStage();
   var ci = load('curso', -1); $('cursoInfo').textContent = CURSOS[ci] ? 'Tu curso: ' + CURSOS[ci].n : 'De 1.º a 6.º, elige el tuyo';
-  $('advInfo').textContent = t ? 'Fase ' + nx + ' · ' + t + ' de ' + (STAGES.length * 3) + ' ★' : '6 mundos, de 1.º a 6.º';
+  $('advInfo').textContent = t ? 'Fase ' + nx + ' · ' + t + ' de ' + (STAGES.length * 3) + ' ★' : '6 mundos, 30 fases y un jefe en cada mundo';
+  /* v2.8: quien no la ha jugado la ve destacada, justo debajo del reto */
+  $('btnAdv').classList.toggle('invite', !t);
+  var nv = $('btnAdv').querySelector('.nuevo'); if (!t && !nv){ nv = document.createElement('span'); nv.className = 'nuevo'; nv.textContent = 'NUEVO'; $('btnAdv').insertBefore(nv, $('advInfo')); } else if (t && nv) nv.remove();
   var sv = load('save', null), ok = sv && sv.grid && (Date.now() - (sv.when || 0)) < 7 * 864e5;
   $('btnCont').hidden = !ok;
   if (ok) $('contInfo').textContent = (sv.adv ? 'Aventura · fase ' + sv.adv : 'Partida libre · ' + sv.lvId) + ' · ' + sv.cleared + (sv.cleared === 1 ? ' compás' : ' compases');
@@ -2176,6 +2276,7 @@ function saveRun(){
     if (['playing','paused','clearing','settling','levelup'].indexOf(G.state) < 0) return;
     var d = serialize(); d.when = Date.now(); d.adv = G.adv || 0; d.streak = G.streak; d.bestStreak = G.bestStreak;
     d.splitsUsed = G.splitsUsed; d.sinceClear = G.sinceClear; d.lvId = G.level.id; d.state = 'paused'; d.messTotal = G.messTotal || 0; d.messDone = !!G.messDone;
+    if (G.adv && STAGES[G.adv - 1] && STAGES[G.adv - 1].mess === 'jefe' && RNG.np){ d.rp = RNG.np; d.rg = RNG.ng; }
     store('save', d);
   }catch(e){}
 }
@@ -2207,7 +2308,9 @@ function resumeSaved(){
   G.queue = (d.queue || []).filter(function(k){ return !!KINDS[k] && allowedKind(k); }); fillQueue();
   G.hold = (d.hold && KINDS[d.hold] && allowedKind(d.hold)) ? d.hold : null; G.holdUsed = false;
   G.piece = (d.piece && KINDS[d.piece.kind] && allowedKind(d.piece.kind) && fits(d.piece.x, d.piece.y, cellsOf(d.piece.kind))) ? {kind:d.piece.kind, x:d.piece.x, y:d.piece.y} : null;
-  RNG.p = Math.random; RNG.g = Math.random;
+  RNG.p = Math.random; RNG.g = Math.random; RNG.np = 0; RNG.ng = 0;
+  /* v2.9: en un jefe, la secuencia fija continúa donde se quedó (la cola guardada ya trae las 3 piezas siguientes) */
+  if (d.adv && d.rp && STAGES[d.adv - 1] && STAGES[d.adv - 1].mess === 'jefe' && (d.queue || []).length >= 3 && G.queue.length === 3) rngSeed(jefeSeed(d.adv), d.rp, d.rg || 0);
   G.run = {t0:Date.now(), logged:false, curso:load('curso', -1)}; G.runId = (G.runId || 0) + 1;
   unlock(); layout(); renderLegends(); updateHUD();
   if (G.adv && stageDone()){ G.state = 'playing'; winStage(); return; }
@@ -2320,6 +2423,7 @@ $('btnRestart').addEventListener('click', startGame);
 $('btnAgain').addEventListener('click', startGame);
 $('btnMenu').addEventListener('click', toMenu);
 $('btnMenu2').addEventListener('click', function(){ if (G.adv) toMenu(false, true); else toMenu(); });
+$('btnTryAdv').addEventListener('click', function(){ syncRk(); toMenu(false, true); });
 $('btnPause').addEventListener('click', function(){ unlock(); togglePause(); });
 $('btnMute').addEventListener('click', function(){ unlock(); toggleMute(); });
 $('btnFull').addEventListener('click', toggleFull);
@@ -2327,6 +2431,9 @@ $('btnHelp').addEventListener('click', openHelp);
 $('btnHelpClose').addEventListener('click', closeHelp);
 $('optAuto').addEventListener('change', function(){ G.auto = this.checked; store('auto', G.auto); });
 $('optSound').addEventListener('change', function(){ setMute(!this.checked); });
+$('optMusic').checked = !!load('music', 1);
+$('optMusic').addEventListener('change', function(){ store('music', this.checked ? 1 : 0); unlock(); musicSync(); });
+document.addEventListener('visibilitychange', musicSync);
 G.voice = load('voice', true) !== false; $('optVoice').checked = G.voice;
 $('optVoice').addEventListener('change', function(){ G.voice = this.checked; store('voice', G.voice); });
 G.land = load('land', false) === true;   /* v2.3: desactivado por defecto */ $('optLand').checked = G.land;
@@ -2420,7 +2527,7 @@ function boot(data){
   refreshTheme(); layout(); renderLegends(); updateHUD();
   /* v2.3: quien ya tenía elegido de 3.º a 6.º recibe una vez la configuración nueva de su curso */
   if (load('mig23', 0) !== 1){ var ci = load('curso', -1); if (ci >= 2 && CURSOS[ci]) applyCurso(ci); store('mig23', 1); }
-  $('verTxt').textContent = VERSION;
+  $('verTxt').textContent = VERSION + (READ_BPM ? ' · tempo ' + READ_BPM : '');
   if (!restore(data)) toMenu(true);
   requestAnimationFrame(loop);
   setTimeout(function(){ checkVersion(true); }, 800);
@@ -2432,7 +2539,7 @@ try{
 }catch(e){ boot({}); }
 
 /* Gancho de depuración para pruebas */
-window.TR = {buildMess:buildMess, messLeft:messLeft, hold:holdPiece, aliasBad:aliasBad, verNewer:verNewer, CURSOS:CURSOS, sayLand:sayLand, gameOver:function(){ gameOver(); }, STAGES:STAGES, openStage:openStage, openMap:openMap, winStage:winStage, saveRun:saveRun, resumeSaved:resumeSaved, load:load, store:store, refreshMenu:refreshMenu, voice:function(){ return {ready:vReady, n:Object.keys(VBUF).length}; }, applyCurso:applyCurso, A:A, award:award, PARTS:PARTS, ACHS:ACHS, G:G, KINDS:KINDS, LEVELS:LEVELS, DIFFS:DIFFS, cellsOf:cellsOf, start:startGame, hardDrop:hardDrop, move:move, split:split, swap:swapEquivalent, layout:layout, garbage:pushGarbage, makeGarbageRow:makeGarbageRow};
+window.TR = {RNG:RNG, fillQueue:fillQueue, buildMess:buildMess, messLeft:messLeft, hold:holdPiece, aliasBad:aliasBad, verNewer:verNewer, CURSOS:CURSOS, sayLand:sayLand, gameOver:function(){ gameOver(); }, STAGES:STAGES, openStage:openStage, openMap:openMap, winStage:winStage, saveRun:saveRun, resumeSaved:resumeSaved, load:load, store:store, refreshMenu:refreshMenu, voice:function(){ return {ready:vReady, n:Object.keys(VBUF).length}; }, applyCurso:applyCurso, A:A, award:award, PARTS:PARTS, ACHS:ACHS, G:G, KINDS:KINDS, LEVELS:LEVELS, DIFFS:DIFFS, cellsOf:cellsOf, start:startGame, hardDrop:hardDrop, move:move, split:split, swap:swapEquivalent, layout:layout, garbage:pushGarbage, makeGarbageRow:makeGarbageRow};
 })();
 </script>
 
