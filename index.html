@@ -291,6 +291,11 @@ button,.key,.seg button,.stg{touch-action:manipulation}
 .stg.done{border-color:var(--gold)}
 .stg.next{border-color:var(--accent);box-shadow:0 0 14px rgba(57,230,255,.4)}
 .stg:disabled{opacity:.35;cursor:default}
+/* v2.7: fases de lío y jefe */
+.stg.lio{border-style:dashed}
+.stg.jefe{box-shadow:inset 0 0 0 2px var(--warn)}
+.stg.jefe.next{box-shadow:inset 0 0 0 2px var(--warn),0 0 14px rgba(57,230,255,.4)}
+.stg-tag{margin:8px 0 0;font-size:.9rem}
 .goal{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .goal li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--btn);font-size:.95rem}
 .goal li .s{font-family:system-ui,sans-serif;color:var(--gold);min-width:3.4em;letter-spacing:1px}
@@ -418,7 +423,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <details class="more" id="achBox"><summary><span id="achTitle">Logros</span></summary><div class="in">
     <div class="achs" id="achList"></div>
     </div></details>
-    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.6</span></div>
+    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.7</span></div>
   </div>
 
   <div class="panel" id="ovIntro" hidden>
@@ -473,6 +478,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <div class="lbl-sm center" id="stgWorld"></div>
     <h2 class="center" id="stgName"></h2>
     <div class="stage-meter" id="stgMeter"></div>
+    <p class="tag center stg-tag" id="stgTag" hidden></p>
     <ul class="goal" id="stgGoals"></ul>
     <button class="big-btn" id="btnStgGo">Empezar</button>
     <button class="big-btn ghost" id="btnStgMap">Mapa</button>
@@ -573,7 +579,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
-var VERSION = '2.6';   /* subir junto con version.json en cada publicación */
+var VERSION = '2.7';   /* subir junto con version.json en cada publicación */
 
 /* ============================================================
    CONFIGURACIÓN DEL AULA (editable)
@@ -992,6 +998,8 @@ function draw(){
         var dr = r;
         if (s.fy != null){ var lt = SETTLE.until - performance.now(); if (lt > 0){ var kk = 1 - lt / SETTLE.dur; dr = s.fy + (r - s.fy) * kk * kk; } else s.fy = null; }
         drawPieceOn(ctx, s.kind, c, dr, U, mode, 0, 0, cs);
+        if (s.m && mode === 'locked'){ var pw = (KINDS[s.kind].len / cs) * U, pp = Math.max(1.5, U*0.08);
+          ctx.fillStyle = 'rgba(0,0,0,0.34)'; rr(ctx, c*U + pp, dr*U + pp, pw - 2*pp, U - 2*pp, U*0.2); ctx.fill(); }
       }
     }
   }
@@ -1425,7 +1433,7 @@ function afterSettle(){
   var fr = fullRow();
   if (fr >= 0){ G.chain = (G.chain || 0) + 1; startClear(fr); return; }
   G.chain = 0;
-  if (G.adv && G.cleared >= STAGES[G.adv - 1].goal){ winStage(); return; }
+  if (G.adv && stageDone()){ winStage(); return; }
   if (G.auto && !G.daily && !G.adv && G.clearedInLevel >= ADVANCE_EVERY && G.levelIndex < LEVELS.length - 1){ levelUp(); return; }
   G.state = 'playing'; spawn();
 }
@@ -1449,6 +1457,7 @@ function finishClear(){
   if (COACH){ COACH = 0; store('tuto', 1); coachTimer = setTimeout(function(){ coach('¡Eso es! El juego ha leído tu compás'); coachTimer = setTimeout(function(){ coach(''); }, 2600); }, 800); }
   FLASH.at = performance.now(); FLASH.gold = clean || G.streak >= 5;
   if (clean){ fx('¡Tablero limpio!', 'gold'); sfxClean(); }
+  if (G.messTotal && !G.messDone && messLeft() === 0){ G.messDone = true; if (!clean){ fx('¡Lío resuelto!', 'gold'); sfxClean(); } }
   if (clean || G.streak >= 3) shake();
   if (G.chain) fx('¡Cadena ×' + (G.chain + 1) + '!', 'gold');
   if (G.streak >= 2) fx('Racha ×' + G.streak, G.streak >= 5 ? 'gold' : '');
@@ -1493,7 +1502,8 @@ function gameOver(){
   COACH = 0; coach(''); store('save', null); if (G.cleared > 0) markDay();
   var st = G.adv ? STAGES[G.adv - 1] : null;
   $('ovTitle').textContent = st ? 'Fase no superada' : 'Fin de la partida';
-  $('ovWhy').textContent = st ? 'Se ha llenado el tablero antes de limpiar ' + st.goal + ' compases. Repítela: cada intento sale mejor.'
+  $('ovWhy').textContent = st && st.mess === 'jefe' ? 'Se ha llenado el tablero antes de resolver el lío. El tablero y las piezas son siempre los mismos: cada intento lo lees mejor.'
+    : st ? 'Se ha llenado el tablero antes de limpiar ' + st.goal + ' compases. Repítela: cada intento sale mejor.'
     : 'Se ha llenado el tablero. Las filas que no sumaban el compás se han ido acumulando.';
   $('ovRank').hidden = !!st;
   $('btnAgain').textContent = st ? 'Reintentar' : 'Otra vez';
@@ -1533,10 +1543,14 @@ function startGame(){
   if (G.adv) stageSetup(G.adv);
   else if (G.daily) retoSetup(G.reto);
   else { restoreAids(); G.diff = userDiff(); G.levelIndex = G.startLevel; G.level = LEVELS[G.levelIndex]; }
-  if (G.daily){ var seed = hashStr(dailyKey()); RNG.p = mulberry(seed); RNG.g = mulberry(seed ^ 0x9e3779b9); } else { RNG.p = Math.random; RNG.g = Math.random; }
+  var stM = G.adv ? STAGES[G.adv - 1] : null;
+  if (G.daily){ var seed = hashStr(dailyKey()); RNG.p = mulberry(seed); RNG.g = mulberry(seed ^ 0x9e3779b9); }
+  else if (stM && stM.mess === 'jefe'){ var sj = hashStr('adv|' + G.adv + '|jefe' + (stM.ps || '')); RNG.p = mulberry(sj); RNG.g = mulberry(sj ^ 0x9e3779b9); }
+  else { RNG.p = Math.random; RNG.g = Math.random; }
   G.score = 0; G.cleared = 0; G.clearedInLevel = 0; G.splitsLeft = G.diff.splits; G.rechargeAcc = 0; G.sinceGarbage = 0;
   G.streak = 0; G.bestStreak = 0; G.sinceClear = 0; G.chain = 0; G.splitsUsed = 0; G.newAch = []; PARTS.length = 0; fxEl.innerHTML = '';
-  resetGrid(); G.queue = []; fillQueue(); G.piece = null; G.softDrop = false; G.clearing = null; G.hold = null; G.holdUsed = false;
+  resetGrid(); G.messTotal = 0; G.messDone = false; if (stM && stM.mess) buildMess(G.adv);
+  G.queue = []; fillQueue(); G.piece = null; G.softDrop = false; G.clearing = null; G.hold = null; G.holdUsed = false;
   banner.className = ''; banner.innerHTML = '';
   layout(); renderLegends(); updateHUD();
   G.run = {t0:Date.now(), logged:false, curso:load('curso', -1)}; keepAwake(); G.runId = (G.runId || 0) + 1; var run = G.runId; G.state = 'countdown';
@@ -1563,7 +1577,9 @@ function togglePause(){
 }
 function updateHUD(){
   $('hudMeter').textContent = G.level.id;
-  $('hudRows').textContent = G.adv ? G.cleared + '/' + STAGES[G.adv - 1].goal : G.cleared;
+  var stH = G.adv ? STAGES[G.adv - 1] : null, jefeH = !!(stH && stH.mess === 'jefe' && G.messTotal);
+  $('hudRows').previousElementSibling.textContent = jefeH ? 'Lío' : 'Compases';
+  $('hudRows').textContent = jefeH ? messRows() : stH ? G.cleared + '/' + stH.goal : G.cleared;
   $('hudScore').textContent = G.score;
   $('hudSpeed').textContent = '×' + speedFactor().toFixed(1).replace('.', ',');
   var pp = $('pips'), lim = streakLimit(), left = G.streak ? Math.max(0, lim - G.sinceClear) : 0, ph = '', pi;
@@ -1869,36 +1885,104 @@ var STAGES = [
   {w:0, name:'Negras y blancas',   lv:0, goal:3,  streak:2, speed:1.3,  pool:{ne:40, coco:25, bl:20}},
   {w:0, name:'Llega el silencio',  lv:0, goal:4,  streak:2, speed:1.25, pool:{ne:30, coco:25, bl:12, sne:12, co:8}},
   {w:0, name:'Tres por cuatro',    lv:1, goal:4,  streak:2, speed:1.2},
-  {w:0, name:'Cuatro por cuatro',  lv:2, goal:5,  streak:3, speed:1.15},
-  {w:0, name:'Compás a completar', lv:2, goal:6,  streak:3, speed:1.1,  g:9, splits:3, rech:4},
+  {w:0, name:'Cuatro por cuatro',  lv:2, goal:5,  streak:3, speed:1.15, mess:'lio', fill:4, hf:0.18},
+  {w:0, name:'Compás a completar', lv:2, goal:6,  streak:3, speed:1.1,  g:0, splits:3, rech:4, mess:'jefe', fill:6, hf:0.16},
   {w:1, name:'Cho-co-la-te',       lv:4, goal:3,  streak:2, speed:1.2,  pool:{ne:25, coco:25, co:15, chocolate:30}},
   {w:1, name:'El primo y Mickey',  lv:4, goal:4,  streak:2, speed:1.15, pool:{ne:20, coco:20, co:10, chocolate:15, elprimo:18, mickey:18}},
   {w:1, name:'Tres pulsos',        lv:5, goal:5,  streak:3, speed:1.1},
-  {w:1, name:'Cuatro pulsos',      lv:6, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4},
-  {w:1, name:'Prueba de 2.º',      lv:6, goal:7,  streak:4, speed:1,    g:7, splits:3, rech:4},
+  {w:1, name:'Cuatro pulsos',      lv:6, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4, mess:'lio', fill:3, hf:0.18, ms:'2'},
+  {w:1, name:'Prueba de 2.º',      lv:6, goal:7,  streak:4, speed:1,    g:0, splits:3, rech:4, mess:'jefe', fill:5, hf:0.16, ms:'1'},
   {w:2, name:'Mé-xi-co',           lv:3, goal:3,  streak:2, speed:1.2,  pool:{cococo:35, nep:30, co:15, blp:8}},
   {w:2, name:'Silencios en 6/8',   lv:3, goal:4,  streak:2, speed:1.15, pool:{cococo:28, nep:24, co:14, sco:8, snep:8, blp:6}},
   {w:2, name:'Seis por ocho',      lv:3, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4},
-  {w:2, name:'Sin rejilla',        lv:5, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4, aids:NOGRID},
-  {w:2, name:'Prueba de 3.º',      lv:6, goal:7,  streak:4, speed:1,    g:7, splits:3, rech:4, aids:NOGRID},
+  {w:2, name:'Sin rejilla',        lv:5, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4, aids:NOGRID, mess:'lio', fill:4, hf:0.12},
+  {w:2, name:'Prueba de 3.º',      lv:6, goal:7,  streak:4, speed:1,    g:0, splits:3, rech:4, aids:NOGRID, mess:'jefe', fill:5, hf:0.16, nar:false},
   {w:3, name:'Shhh: silencios',    lv:6, goal:4,  streak:2, speed:1.1,  aids:NOGRID,
     pool:{co:10, sco:10, ne:12, sne:10, coco:12, chocolate:10, xcolate:14, sse:6, se:6, elprimo:6, mickey:6}},
   {w:3, name:'Sin anchura',        lv:4, goal:4,  streak:2, speed:1.1,  aids:NOWIDTH},
   {w:3, name:'Calcula tú',         lv:5, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4, aids:NOWIDTH},
-  {w:3, name:'6/8 a ciegas',       lv:3, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4, aids:NOWIDTH},
-  {w:3, name:'Prueba de 4.º',      lv:6, goal:7,  streak:4, speed:1,    g:7, splits:3, rech:4, aids:{grid:false, width:false, colors:false}},
+  {w:3, name:'6/8 a ciegas',       lv:3, goal:5,  streak:3, speed:1.05, g:9, splits:3, rech:4, aids:NOWIDTH, mess:'lio', fill:3, hf:0.18, ms:'1'},
+  {w:3, name:'Prueba de 4.º',      lv:6, goal:7,  streak:4, speed:1,    g:7, splits:3, rech:4, aids:{grid:false, width:false, colors:false}, mess:'jefe', fill:6, hf:0.22, nar:false, ms:'1'},
   {w:4, name:'Cho-te',             lv:7, goal:3,  streak:2, speed:1.15, pool:{chote:30, ne:20, coco:15, co:10, chocolate:10}},
   {w:4, name:'Negra con puntillo', lv:7, goal:4,  streak:2, speed:1.1,  pool:{chote:20, nep:20, co:15, ne:15, coco:10, snep:6, sco:4}},
   {w:4, name:'Todo con puntillo',  lv:7, goal:5,  streak:3, speed:1.05, g:8, splits:3, rech:4},
-  {w:4, name:'Más deprisa',        lv:7, goal:6,  streak:3, speed:0.95, g:7, splits:3, rech:4, aids:NOGRID},
-  {w:4, name:'Prueba de 5.º',      lv:7, goal:7,  streak:4, speed:0.95, g:6, splits:2, rech:5, aids:NOWIDTH},
+  {w:4, name:'Más deprisa',        lv:7, goal:6,  streak:3, speed:0.95, g:7, splits:3, rech:4, aids:NOGRID, mess:'lio', fill:3, hf:0.18},
+  {w:4, name:'Prueba de 5.º',      lv:7, goal:7,  streak:4, speed:0.95, g:0, splits:2, rech:5, aids:NOWIDTH, mess:'jefe', fill:6, hf:0.22},
   {w:5, name:'Caos en 4/4',        lv:6, goal:6,  streak:3, speed:0.85, g:4, splits:1, rech:6, lb:1.7, aids:NOGRID},
   {w:5, name:'Caos en 6/8',        lv:3, goal:6,  streak:3, speed:0.85, g:4, splits:1, rech:6, lb:1.7, aids:NOGRID},
   {w:5, name:'Caos con puntillo',  lv:7, goal:6,  streak:3, speed:0.85, g:5, splits:1, rech:6, lb:1.7, aids:NOGRID},
-  {w:5, name:'Sin red',            lv:7, goal:7,  streak:4, speed:0.85, g:5, splits:1, rech:6, lb:1.7, aids:{grid:false, ghost:false, width:false, colors:false}},
-  {w:5, name:'Gran final',         lv:7, goal:10, streak:5, speed:0.8,  g:4, splits:1, rech:6, lb:1.7, aids:{grid:false, ghost:false, width:false, colors:false, beats:false}}
+  {w:5, name:'Sin red',            lv:7, goal:7,  streak:4, speed:0.85, g:5, splits:1, rech:6, lb:1.7, aids:{grid:false, ghost:false, width:false, colors:false}, mess:'lio', fill:3, hf:0.18, ms:'1'},
+  {w:5, name:'Gran final',         lv:7, goal:10, streak:5, speed:0.8,  g:7, splits:1, rech:6, lb:1.7, aids:{grid:false, ghost:false, width:false, colors:false, beats:false}, mess:'jefe', fill:4, hf:0.16, ms:'1'}
 ];
 function advData(){ var d = load('adv', {}); return (d && typeof d === 'object') ? d : {}; }
+/* v2.7: fases 4 y 5 de cada mundo. «Lío»: el tablero empieza con compases a medio hacer.
+   «Jefe»: más lleno, y el tablero y el orden de las piezas son siempre los mismos (se aprende a resolverlo).
+   Cada fila del lío sale de un compás correcto al que se le quitan figuras: todo hueco tiene respuesta.
+   Las piezas del lío llevan m:1. En el jefe, la 3.ª estrella pide además no dejar nada del lío. */
+function makeMessRow(pool, rnd, holes, narrow){
+  var cols = G.level.cols, kinds = Object.keys(pool), segs, tries = 0;
+  do {
+    segs = []; var x = 0;
+    while (x < cols){
+      var rem = cols - x, sub = {}, any = false;
+      kinds.forEach(function(k){ if (cellsOf(k) <= rem && KINDS[k].type === 'note'){ sub[k] = pool[k]; any = true; } });
+      if (!any) kinds.forEach(function(k){ if (cellsOf(k) <= rem){ sub[k] = pool[k]; any = true; } });
+      if (!any) break;
+      var k = pickKind(sub, rnd); segs.push({kind:k, x:x}); x += cellsOf(k);
+    }
+    tries++;
+  } while (segs.length < 3 && tries < 20);
+  /* holes = casillas a vaciar (aprox.); narrow: se vacían antes las figuras cortas (huecos estrechos) */
+  var idx = segs.map(function(_, i){ return i; });
+  for (var i = idx.length - 1; i > 0; i--){ var j = Math.floor(rnd() * (i + 1)); var t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+  if (narrow) idx.sort(function(a, b){ return cellsOf(segs[a].kind) - cellsOf(segs[b].kind); });
+  var removed = {}, gone = 0, nGone = 0;
+  for (i = 0; i < idx.length && gone < holes && nGone < segs.length - 1; i++){
+    var ln = cellsOf(segs[idx[i]].kind); if (nGone && gone + ln > holes + 1) continue;
+    removed[idx[i]] = true; gone += ln; nGone++;
+  }
+  var row = []; for (var c = 0; c < cols; c++) row.push(null);
+  segs.forEach(function(s, i){ if (removed[i]) return; var s2 = {kind:s.kind, x:s.x, m:1}; for (var c2 = s.x; c2 < s.x + cellsOf(s.kind); c2++) row[c2] = s2; });
+  return row;
+}
+function buildMess(n){
+  var st = STAGES[n - 1]; if (!st || !st.mess) return;
+  var rnd = mulberry(hashStr('adv|' + n + '|lio' + (st.ms || ''))), boss = st.mess === 'jefe', tries = 0, r, c;
+  do {
+    resetGrid();
+    for (r = 0; r < st.fill; r++){
+      var holes = Math.max(1, Math.round(G.level.cols * ((st.hf != null ? st.hf : boss ? 0.22 : 0.18) + rnd() * 0.12))), row = null, below = r ? G.grid[ROWS - r] : null, k;
+      for (k = 0; k < 40; k++){ row = makeMessRow(G.level.pool, rnd, holes, boss && st.nar !== false); if (!below || messHolds(row, below)) break; }
+      G.grid[ROWS - 1 - r] = row;
+    }
+    var guard = 0; while (settle() && guard++ < 20){}
+    tries++;
+  } while ((fullRow() >= 0 || messHeight() > st.fill) && tries < 30);
+  for (r = 0; r < ROWS; r++) for (c = 0; c < G.level.cols; c++){ var s = G.grid[r][c]; if (s) s.fy = null; }
+  G.messTotal = messLeft(); G.messDone = false;
+}
+/* cada pieza de la fila nueva tiene que pisar algo de la fila de abajo (si no, caería y aplastaría el lío) */
+function messHolds(row, below){
+  for (var c = 0; c < row.length; c++){
+    var s = row[c]; if (!s || s.x !== c) continue;
+    var ok = false; for (var i = s.x; i < s.x + cellsOf(s.kind); i++) if (below[i]){ ok = true; break; }
+    if (!ok) return false;
+  }
+  return true;
+}
+/* v2.7: el jefe se gana al resolver todo el lío; las demás fases, al limpiar sus compases */
+function stageDone(){
+  var st = G.adv ? STAGES[G.adv - 1] : null; if (!st) return false;
+  if (st.mess === 'jefe') return G.messTotal > 0 && messLeft() === 0;
+  return G.cleared >= st.goal;
+}
+function messRows(){ var n = 0, r, c; for (r = 0; r < ROWS; r++) for (c = 0; c < G.level.cols; c++){ var s = G.grid[r][c]; if (s && s.m){ n++; break; } } return n; }
+function messHeight(){ for (var r = 0; r < ROWS; r++) for (var c = 0; c < G.level.cols; c++) if (G.grid[r][c]) return ROWS - r; return 0; }
+function messLeft(){
+  var n = 0, r, c; if (!G.grid) return 0;
+  for (r = 0; r < ROWS; r++) for (c = 0; c < G.level.cols; c++){ var s = G.grid[r][c]; if (s && s.m && s.x === c) n++; }
+  return n;
+}
 function starsOf(mask){ return (mask & 1 ? 1 : 0) + (mask & 2 ? 1 : 0) + (mask & 4 ? 1 : 0); }
 function totalStars(){ var d = advData(), t = 0; for (var k in d) t += starsOf(d[k]); return t; }
 function stageOpen(n){
@@ -1953,7 +2037,7 @@ function stageSetup(n){
 function goalRows(st, mask){
   var splitsTxt = (st.splits || 99) >= 99 ? 'sin usar DIVIDIR' : 'sin dividir ninguna figura';
   return [
-    [1, 'Limpia ' + st.goal + ' compases'],
+    [1, st.mess === 'jefe' ? 'Resuelve todo el lío' : 'Limpia ' + st.goal + ' compases'],
     [2, '… con una racha de ' + st.streak],
     [4, '… ' + splitsTxt]
   ].map(function(r, i){
@@ -1974,7 +2058,7 @@ function openMap(){
     var grid = document.createElement('div'); grid.className = 'stages';
     for (i = wi * 5 + 1; i <= wi * 5 + 5; i++) (function(n){
       var b = document.createElement('button'), m = d[n] || 0, ok = stageOpen(n);
-      b.type = 'button'; b.className = 'stg' + (m ? ' done' : '') + (n === nx && ok ? ' next' : ''); b.disabled = !ok;
+      b.type = 'button'; b.className = 'stg' + (m ? ' done' : '') + (n === nx && ok ? ' next' : '') + (STAGES[n - 1].mess ? ' ' + STAGES[n - 1].mess : ''); b.disabled = !ok;
       b.setAttribute('aria-label', 'Fase ' + n + (ok ? ', ' + starsOf(m) + ' estrellas' : ', cerrada'));
       var nm = document.createElement('span'); nm.className = 'n'; nm.textContent = String(n); b.appendChild(nm);
       var s = document.createElement('span'); s.className = 'st'; s.textContent = ok ? ('★★★'.slice(0, starsOf(m)) + '☆☆☆'.slice(0, 3 - starsOf(m))) : '';
@@ -1995,7 +2079,10 @@ function openStage(n){
   $('stgMeter').textContent = G.level.meter + (G.level.sub === 'semicorcheas' ? ' ♬' : '');
   var ul = $('stgGoals'), m = advData()[n] || 0; ul.innerHTML = '';
   goalRows(st, m || null).forEach(function(li){ ul.appendChild(li); });
-  G.level && (resetGrid(), layout(), renderLegends(), updateHUD());
+  var tg = $('stgTag'); tg.hidden = !st.mess;
+  tg.textContent = st.mess === 'jefe' ? 'Jefe del mundo: resuelve el lío (las piezas oscuras) antes de que se llene el tablero. Empieza siempre igual y con las mismas piezas: a la primera te pilla; a la tercera ya lo has leído.'
+    : st.mess ? 'Lío: el tablero empieza con compases a medio hacer. Primero ordena, después construye.' : '';
+  G.level && (resetGrid(), st.mess && buildMess(n), layout(), renderLegends(), updateHUD());
   showOverlay('ovStage');
 }
 function stageGo(){
@@ -2088,7 +2175,7 @@ function saveRun(){
     if (G.daily || !G.run) return;
     if (['playing','paused','clearing','settling','levelup'].indexOf(G.state) < 0) return;
     var d = serialize(); d.when = Date.now(); d.adv = G.adv || 0; d.streak = G.streak; d.bestStreak = G.bestStreak;
-    d.splitsUsed = G.splitsUsed; d.sinceClear = G.sinceClear; d.lvId = G.level.id; d.state = 'paused';
+    d.splitsUsed = G.splitsUsed; d.sinceClear = G.sinceClear; d.lvId = G.level.id; d.state = 'paused'; d.messTotal = G.messTotal || 0; d.messDone = !!G.messDone;
     store('save', d);
   }catch(e){}
 }
@@ -2105,10 +2192,11 @@ function resumeSaved(){
   G.score = d.score || 0; G.cleared = d.cleared || 0; G.clearedInLevel = d.clearedInLevel || 0;
   G.splitsLeft = (d.splitsLeft != null) ? d.splitsLeft : G.diff.splits; G.rechargeAcc = d.rechargeAcc || 0; G.sinceGarbage = d.sinceGarbage || 0;
   G.streak = d.streak || 0; G.bestStreak = d.bestStreak || 0; G.splitsUsed = d.splitsUsed || 0; G.sinceClear = d.sinceClear || 0;
+  G.messTotal = d.messTotal || 0; G.messDone = !!d.messDone;
   G.chain = 0; G.newAch = []; G.clearing = null; G.softDrop = false; PARTS.length = 0; fxEl.innerHTML = ''; banner.className = ''; banner.innerHTML = '';
   resetGrid();
   d.grid.forEach(function(row, r){ if (r >= ROWS) return; row.forEach(function(it){
-    var s = {kind:it[0], x:it[1]}; if (!KINDS[s.kind] || !allowedKind(s.kind)) return;
+    var s = {kind:it[0], x:it[1]}; if (it[2]) s.m = 1; if (!KINDS[s.kind] || !allowedKind(s.kind)) return;
     for (var c = s.x; c < s.x + cellsOf(s.kind) && c < G.level.cols; c++) G.grid[r][c] = s;
   }); });
   settle();   /* v2.6: partidas guardadas con piezas flotando */
@@ -2122,7 +2210,7 @@ function resumeSaved(){
   RNG.p = Math.random; RNG.g = Math.random;
   G.run = {t0:Date.now(), logged:false, curso:load('curso', -1)}; G.runId = (G.runId || 0) + 1;
   unlock(); layout(); renderLegends(); updateHUD();
-  if (G.adv && G.cleared >= STAGES[G.adv - 1].goal){ G.state = 'playing'; winStage(); return; }
+  if (G.adv && stageDone()){ G.state = 'playing'; winStage(); return; }
   G.state = 'paused'; showOverlay('ovPause');
 }
 
@@ -2277,7 +2365,7 @@ try{
 /* ---------------- Arranque (con recarga en caliente si el visor la ofrece) ---------------- */
 function serialize(){
   var rows = G.grid.map(function(row){
-    var out = []; row.forEach(function(s, c){ if (s && s.x === c) out.push([s.kind, c]); }); return out;
+    var out = []; row.forEach(function(s, c){ if (s && s.x === c) out.push(s.m ? [s.kind, c, 1] : [s.kind, c]); }); return out;
   });
   return {levelIndex:G.levelIndex, startLevel:G.startLevel, diff:G.diff.id, score:G.score, cleared:G.cleared, clearedInLevel:G.clearedInLevel,
     splitsLeft:G.splitsLeft, rechargeAcc:G.rechargeAcc, sinceGarbage:G.sinceGarbage, grid:rows, piece:G.piece, queue:G.queue, state:G.state, hold:G.hold};
@@ -2344,7 +2432,7 @@ try{
 }catch(e){ boot({}); }
 
 /* Gancho de depuración para pruebas */
-window.TR = {hold:holdPiece, aliasBad:aliasBad, verNewer:verNewer, CURSOS:CURSOS, sayLand:sayLand, gameOver:function(){ gameOver(); }, STAGES:STAGES, openStage:openStage, openMap:openMap, winStage:winStage, saveRun:saveRun, resumeSaved:resumeSaved, load:load, store:store, refreshMenu:refreshMenu, voice:function(){ return {ready:vReady, n:Object.keys(VBUF).length}; }, applyCurso:applyCurso, A:A, award:award, PARTS:PARTS, ACHS:ACHS, G:G, KINDS:KINDS, LEVELS:LEVELS, DIFFS:DIFFS, cellsOf:cellsOf, start:startGame, hardDrop:hardDrop, move:move, split:split, swap:swapEquivalent, layout:layout, garbage:pushGarbage, makeGarbageRow:makeGarbageRow};
+window.TR = {buildMess:buildMess, messLeft:messLeft, hold:holdPiece, aliasBad:aliasBad, verNewer:verNewer, CURSOS:CURSOS, sayLand:sayLand, gameOver:function(){ gameOver(); }, STAGES:STAGES, openStage:openStage, openMap:openMap, winStage:winStage, saveRun:saveRun, resumeSaved:resumeSaved, load:load, store:store, refreshMenu:refreshMenu, voice:function(){ return {ready:vReady, n:Object.keys(VBUF).length}; }, applyCurso:applyCurso, A:A, award:award, PARTS:PARTS, ACHS:ACHS, G:G, KINDS:KINDS, LEVELS:LEVELS, DIFFS:DIFFS, cellsOf:cellsOf, start:startGame, hardDrop:hardDrop, move:move, split:split, swap:swapEquivalent, layout:layout, garbage:pushGarbage, makeGarbageRow:makeGarbageRow};
 })();
 </script>
 
