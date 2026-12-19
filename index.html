@@ -334,6 +334,49 @@ button,.key,.seg button,.stg{touch-action:manipulation}
 .best{font-size:.85rem;color:var(--muted);margin-top:14px;text-align:center}
 .foot{font-size:.78rem;color:var(--muted);margin-top:16px;text-align:center}
 @media (prefers-reduced-motion:reduce){ .syl{animation:none} #banner,#toast{transition:none} }
+
+/* v2.10: modo recreativa (?recreativa=1). Nada de esto se aplica en el móvil ni en el ordenador. */
+html.rec #side,html.rec #pad,html.rec .hud-actions,html.rec .kb,html.rec .social,html.rec #howBox,html.rec #moreOpts,
+html.rec #btnCont,html.rec #rkBox .rk input,html.rec #rkBox .hint,html.rec #evBox button,html.rec #ovUp .rk,html.rec #btnUp,html.rec #btnTryAdv{display:none!important}
+html.rec #stage{grid-template-columns:minmax(0,1fr)}
+html.rec .rfoc{outline:4px solid #fff!important;outline-offset:3px;box-shadow:0 0 0 7px var(--p8),0 0 26px 8px rgba(255,95,174,.7)!important;position:relative;z-index:3}
+html.rec label.opt.rfoc{border-radius:10px}
+#recBar{display:none}
+html.rec #recBar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 13px;padding:8px 2px 4px;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+#recBar span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#recBar i{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.28),0 0 8px currentColor}
+#recBar .stk{width:auto;height:auto;border-radius:0;box-shadow:none;font-style:normal;color:var(--fg);font-size:1rem}
+#recBar b{color:var(--fg)}
+#recBar .n{color:var(--accent);font-family:var(--font-display)}
+#recIni{margin:6px 0 4px;text-align:center}
+#recIni .ri-t{font-family:var(--font-display);font-size:1.15rem;color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+#recIni .ri-l{display:flex;justify-content:center;gap:12px;margin:30px 0 28px}
+#recIni .ri-l span{width:64px;height:78px;border-radius:14px;border:2px solid var(--btn-border);background:var(--btn);display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:2.6rem;color:var(--fg);position:relative}
+#recIni .ri-l span.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(255,210,63,.5)}
+#recIni .ri-l span.on:before,#recIni .ri-l span.on:after{content:'▲';position:absolute;left:0;right:0;top:-20px;font-size:.8rem;color:var(--gold);text-align:center}
+#recIni .ri-l span.on:after{content:'▼';top:auto;bottom:-20px}
+#recAtt,#recCfg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;background:radial-gradient(900px 620px at 50% 12%,#1d2260 0%,rgba(29,34,96,0) 65%),var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center}
+#recAtt[hidden],#recCfg[hidden]{display:none}
+#recAtt .in{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%;max-width:440px;animation:recDrift 48s ease-in-out infinite alternate}
+@keyframes recDrift{from{transform:translateY(-26px)}to{transform:translateY(26px)}}
+#recAtt h1{font-family:var(--font-display);font-size:4rem;line-height:1;margin:0;text-transform:uppercase;letter-spacing:.03em;color:var(--accent);text-shadow:0 0 22px rgba(57,230,255,.6),0 4px 0 #0a0d24}
+#recAtt h1 span{color:var(--p8);text-shadow:0 0 22px rgba(255,95,174,.6),0 4px 0 #0a0d24}
+#recAtt .sub{color:var(--muted);font-size:1.05rem;margin:-10px 0 0}
+#recAtt .go{font-family:var(--font-display);font-size:1.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);animation:recBlink 1.3s steps(1) infinite}
+#recAtt .go b{color:#39c8ff}
+@keyframes recBlink{0%{opacity:1}60%{opacity:.15}100%{opacity:1}}
+#recAtt .tt{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+#recAtt .tb{width:100%;min-height:150px}
+#recAtt ol.top{margin:0;padding:0;list-style:none;display:grid;gap:5px;text-align:left}
+#recAtt .qr{display:flex;align-items:center;gap:16px;text-align:left;color:var(--muted);font-size:.95rem}
+#recAtt .qr svg{width:120px;height:120px;background:#fff;border-radius:10px;padding:8px;flex:none}
+#recAtt .qr b{display:block;font-family:var(--font-display);font-size:1.35rem;color:var(--fg);letter-spacing:.03em}
+#recCfg h2{font-family:var(--font-display);font-size:1.6rem;margin:0}
+#recCfg .what{font-family:var(--font-display);font-size:2.2rem;color:var(--gold);text-transform:uppercase}
+#recCfg p{color:var(--muted);max-width:420px;margin:0}
+@media (prefers-reduced-motion:reduce){ #recAtt .in,#recAtt .go{animation:none} }
 </style>
 
 <div id="app">
@@ -391,6 +434,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <button class="key" id="kDown" aria-label="Bajar"><span class="big">▼</span><span class="sub">bajar <kbd class="kb">↓</kbd></span></button>
     <button class="key" id="kRight" aria-label="Derecha"><span class="big">▶</span><span class="sub"><kbd class="kb">→</kbd></span></button>
   </footer>
+  <div id="recBar"><span><i class="stk">◀ ▼ ▶</i> palanca</span><span><i style="background:#39c8ff;color:#39c8ff"></i><b>Soltar</b></span><span><i style="background:#ffe14d;color:#ffe14d"></i><b>Dividir</b> <span class="n" id="recSplit"></span></span><span><i style="background:#ff8a3d;color:#ff8a3d"></i><b>Guardar</b></span><span><i style="background:#f2f4ff;color:#f2f4ff"></i><b>Pausa</b></span></div>
 </div>
 
 <div id="overlay">
@@ -433,7 +477,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <details class="more" id="achBox"><summary><span id="achTitle">Logros</span></summary><div class="in">
     <div class="achs" id="achList"></div>
     </div></details>
-    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.9</span></div>
+    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.10</span></div>
     <div class="social">
       <a href="https://www.instagram.com/ritmobloc/" target="_blank" rel="noopener" aria-label="Ritmobloc en Instagram" id="lnkIg"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a>
       <a href="https://www.tiktok.com/@ritmobloc" target="_blank" rel="noopener" aria-label="Ritmobloc en TikTok" id="lnkTt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14 3h3c.3 2.2 1.7 3.6 4 4v3c-1.6 0-3-.5-4-1.2V15a6 6 0 1 1-6-6v3.1a3 3 0 1 0 3 2.9V3z" fill="currentColor"/></svg></a>
@@ -525,6 +569,7 @@ button,.key,.seg button,.stg{touch-action:manipulation}
     <p class="tag tip" id="ovTip" hidden></p>
     <div id="ovUp" hidden>
       <div class="up-msg" id="upMsg">Pon un alias y sube tu marca al ranking.</div>
+      <div id="recIni" hidden><div class="ri-t">Tus iniciales</div><div class="ri-l"><span>A</span><span>A</span><span>A</span></div></div>
       <div class="rk">
         <input id="upAlias" maxlength="10" placeholder="Tu alias" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Alias">
       </div>
@@ -591,11 +636,27 @@ button,.key,.seg button,.stg{touch-action:manipulation}
   </div>
 </div>
 
+
+<div id="recAtt" hidden><div class="in">
+  <h1>Ritmo<span>bloc</span></h1>
+  <p class="sub">Encaja figuras y silencios hasta completar cada compás.</p>
+  <div class="go">Pulsa <b>SOLTAR</b> para jugar</div>
+  <div class="tb"><div class="tt" id="recTopT"></div><ol class="top" id="recTop"></ol></div>
+  <div class="qr"><svg viewBox="-1 -1 31 31" shape-rendering="crispEdges" aria-label="Código QR de ritmobloc.com"><path fill="#000" d="M0 0h7v1h-7zM8 0h1v1h-1zM11 0h1v1h-1zM15 0h2v1h-2zM20 0h1v1h-1zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h3v1h-3zM16 1h2v1h-2zM19 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h3v1h-3zM12 2h1v1h-1zM15 2h2v1h-2zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM12 3h1v1h-1zM16 3h2v1h-2zM19 3h2v1h-2zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM12 4h1v1h-1zM14 4h7v1h-7zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h2v1h-2zM15 5h3v1h-3zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h2v1h-2zM18 7h2v1h-2zM0 8h1v1h-1zM3 8h6v1h-6zM12 8h2v1h-2zM16 8h2v1h-2zM21 8h1v1h-1zM24 8h1v1h-1zM26 8h3v1h-3zM7 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM18 9h2v1h-2zM23 9h2v1h-2zM26 9h2v1h-2zM0 10h1v1h-1zM2 10h5v1h-5zM8 10h3v1h-3zM13 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM0 11h4v1h-4zM8 11h1v1h-1zM12 11h2v1h-2zM16 11h2v1h-2zM19 11h3v1h-3zM25 11h1v1h-1zM28 11h1v1h-1zM2 12h5v1h-5zM9 12h5v1h-5zM15 12h2v1h-2zM18 12h1v1h-1zM20 12h1v1h-1zM22 12h2v1h-2zM28 12h1v1h-1zM0 13h5v1h-5zM9 13h1v1h-1zM13 13h2v1h-2zM17 13h1v1h-1zM22 13h7v1h-7zM1 14h1v1h-1zM3 14h1v1h-1zM5 14h2v1h-2zM8 14h2v1h-2zM13 14h1v1h-1zM15 14h1v1h-1zM19 14h4v1h-4zM24 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM0 15h1v1h-1zM3 15h3v1h-3zM7 15h2v1h-2zM10 15h3v1h-3zM16 15h1v1h-1zM19 15h2v1h-2zM23 15h2v1h-2zM26 15h1v1h-1zM28 15h1v1h-1zM1 16h2v1h-2zM5 16h2v1h-2zM8 16h2v1h-2zM11 16h1v1h-1zM14 16h2v1h-2zM20 16h1v1h-1zM25 16h1v1h-1zM0 17h2v1h-2zM5 17h1v1h-1zM8 17h1v1h-1zM13 17h3v1h-3zM18 17h3v1h-3zM24 17h1v1h-1zM26 17h2v1h-2zM0 18h2v1h-2zM4 18h6v1h-6zM12 18h1v1h-1zM15 18h3v1h-3zM19 18h2v1h-2zM24 18h2v1h-2zM28 18h1v1h-1zM0 19h2v1h-2zM3 19h1v1h-1zM5 19h1v1h-1zM8 19h2v1h-2zM11 19h2v1h-2zM14 19h3v1h-3zM25 19h2v1h-2zM0 20h4v1h-4zM5 20h2v1h-2zM8 20h1v1h-1zM11 20h1v1h-1zM13 20h2v1h-2zM16 20h2v1h-2zM20 20h8v1h-8zM8 21h1v1h-1zM14 21h2v1h-2zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h2v1h-2zM0 22h7v1h-7zM8 22h1v1h-1zM11 22h2v1h-2zM14 22h7v1h-7zM22 22h1v1h-1zM24 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h3v1h-3zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h2v1h-2zM20 23h1v1h-1zM24 23h1v1h-1zM27 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM13 24h2v1h-2zM16 24h1v1h-1zM19 24h7v1h-7zM27 24h2v1h-2zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h1v1h-1zM11 25h3v1h-3zM15 25h2v1h-2zM21 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM10 26h2v1h-2zM13 26h3v1h-3zM18 26h2v1h-2zM21 26h1v1h-1zM23 26h2v1h-2zM26 26h3v1h-3zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM14 27h1v1h-1zM21 27h1v1h-1zM25 27h2v1h-2zM28 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM11 28h1v1h-1zM13 28h4v1h-4zM19 28h2v1h-2zM22 28h4v1h-4z"/></svg><div>Juega también en tu móvil<b>ritmobloc.com</b></div></div>
+</div></div>
+<div id="recCfg" hidden>
+  <h2>Asignar mandos</h2>
+  <div class="lbl-sm" id="recCfgN"></div>
+  <div class="what" id="recCfgW"></div>
+  <p id="recCfgP"></p>
+  <p>Esc: salir sin guardar · R: volver a los mandos de fábrica</p>
+</div>
+
 <script>
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
-var VERSION = '2.9';   /* subir junto con version.json en cada publicación */
+var VERSION = '2.10';   /* subir junto con version.json en cada publicación */
 
 /* ============================================================
    CONFIGURACIÓN DEL AULA (editable)
@@ -1592,6 +1653,7 @@ function levelUp(){
   setTimeout(function(){ if (G.state !== 'levelup') return; hideOverlay(); G.state = 'playing'; spawn(); }, 2100);
 }
 function gameOver(){
+  if (REC) recPreOver();
   G.state = 'over'; G.piece = null; G.softDrop = false; sfxOver(); logGame('fin');
   COACH = 0; coach(''); store('save', null); if (G.cleared > 0) markDay();
   var st = G.adv ? STAGES[G.adv - 1] : null;
@@ -1631,6 +1693,7 @@ function gameOver(){
   $('btnAgain').className = easy.hidden ? 'big-btn' : 'big-btn ghost';
   $('btnTryAdv').hidden = !!st || totalStars() > 0;
   showOverlay('ovOver');
+  if (REC) recOver();
 }
 function startGame(){
   logGame('reinicio'); unlock(); hideOverlay(); store('save', null);
@@ -1825,7 +1888,9 @@ function loadTop(list, daily, add, lv, df){
   topMsg(list, add ? 'Enviando tu marca…' : 'Cargando…');
   var pr = {g:grupoActual(), t:tableKey(daily, lv, df)};
   if (add){ pr.a = 'add'; pr.n = RK.alias; pr.c = G.cleared; pr.s = G.score; pr.r = G.bestStreak; }
-  rankCall(pr, function(err, d){ if (err) topMsg(list, 'No se pudo conectar con el ranking. Tu partida sigue guardada en este dispositivo.'); else renderTop(list, d.top); });
+  rankCall(pr, function(err, d){
+    if (err && REC && add && err === 'net'){ recQueue({p:pr}); topMsg(list, 'Sin conexión. Tu marca queda guardada en la máquina y se subirá sola cuando vuelva la red.'); }
+    else if (err) topMsg(list, 'No se pudo conectar con el ranking. Tu partida sigue guardada en este dispositivo.'); else renderTop(list, d.top); });
 }
 /* v2.3: la clasificación se recorre sin salir: compás y dificultad elegibles. Cada combinación tiene su tabla. */
 var CURSO_DE_LV = {0:'1.º', 4:'2.º', 5:'3.º', 6:'4.º', 7:'5.º y 6.º'};
@@ -1905,7 +1970,7 @@ function logGame(fin){
   };
   if (G.daily && load('r1', '') !== today()){ q.r1 = 1; store('r1', today()); CNT.at = 0; }
   var url = RANK_URL + '?' + Object.keys(q).map(function(k){ return k + '=' + encodeURIComponent(q[k]); }).join('&') + '&_=' + Date.now();
-  try{ if (window.fetch) fetch(url, {credentials:'omit', cache:'no-store', keepalive:true}).catch(function(){}); }catch(e){}
+  try{ if (window.fetch) fetch(url, {credentials:'omit', cache:'no-store', keepalive:true}).catch(function(){ if (REC) recQueue({u:url}); }); }catch(e){}
 }
 window.addEventListener('pagehide', function(){ saveRun(); if (G.run && !G.run.logged && G.state !== 'menu') logGame('cierre'); });
 /* Ajustes rápidos por curso (pensados para jugar en casa: un escalón por debajo del aula) */
@@ -2519,6 +2584,315 @@ function checkVersion(auto){
 }
 $('btnUpd').addEventListener('click', function(){ saveRun(); store('updTried', UPD.v); location.replace(updUrl(UPD.v || VERSION)); });
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && (G.state === 'menu' || G.state === 'map')) checkVersion(false); });
+/* ---------------- v2.10: modo recreativa ----------------
+   Se activa solo con ?recreativa=1 (la máquina abre https://ritmobloc.com/?de=recreativa&recreativa=1).
+   Sin ese parámetro, nada de este bloque se ejecuta: el juego del móvil y del ordenador no cambia.
+   · Lee el mando (placa Zero Delay) con la Gamepad API. Mapa por defecto: el que sacó Rodri el 18-12-2026.
+     F2 (o &mandos=1) abre la pantalla de asignar mandos, por si se cambia la placa o se gira la palanca.
+   · Todo se maneja con palanca y botones: menús, fin de partida e iniciales. Palanca arriba no hace «equivalente».
+   · Tras un rato sin tocar nada vuelve al menú y pasa a la pantalla de reposo.
+   · Sin red, las marcas y las partidas se guardan y se suben al volver la conexión, cada una con su tabla original. */
+var REC = (function(){
+  try{
+    var m = /[?&]recreativa=([01])(?:[&#]|$)/i.exec(location.search || '');
+    if (m){ sessionStorage.setItem('tr.rec', m[1]); return m[1] === '1'; }
+    return sessionStorage.getItem('tr.rec') === '1';
+  }catch(e){ return false; }
+})();
+var REC_ACTS = ['up','down','left','right','soltar','dividir','guardar','pausa'];
+var REC_DEF = {up:{a:0,s:1}, down:{a:0,s:-1}, left:{a:1,s:-1}, right:{a:1,s:1}, soltar:{b:11}, dividir:{b:10}, guardar:{b:9}, pausa:{b:8}};
+var REC_NOM = {up:'Palanca ARRIBA', down:'Palanca ABAJO', left:'Palanca IZQUIERDA', right:'Palanca DERECHA', soltar:'Botón SOLTAR (azul)', dividir:'Botón DIVIDIR (amarillo)', guardar:'Botón GUARDAR (naranja)', pausa:'Botón PAUSA (blanco)'};
+var REC_ABC = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+var REC_NO = ['SEX','ETA','KKK','PUT','PTA','PTO','PNE','CUL','FOL','HDP','GAY','MRD','NAZ','XXX','ASS','FUK','FUC','FAG','CNO','CÑO','TTS','MMN','SUB'];
+var REC_IDLE = {menu:90e3, over:45e3, pause:120e3, top:15 * 60e3, flush:3 * 60e3};
+var REC_BACK = {ovLibre:'btnLibreBack', ovReto:'btnRetoBack', ovCursos:'btnCursosBack', ovAdv:'btnAdvBack', ovStage:'btnStgMap', ovWin:'btnWinMap', ovPause:'btnResume', ovOver:'btnMenu2', ovBoard:'btnBoardClose', ovHelp:'btnHelpClose'};
+var REC_FIRST = {ovMenu:'btnDaily', ovOver:'btnAgain', ovPause:'btnResume', ovStage:'btnStgGo', ovWin:'btnWinNext', ovBoard:'btnBoardClose', ovLibre:'btnLibreGo', ovIntro:'btnIntroGo', ovHelp:'btnHelpClose'};
+var RECK = {map:null, prev:{}, rep:{}, edge:{}, combo:0, last:Date.now(), foc:null, panel:null, ini:null, att:false, cfg:null, tops:{}, topAt:0, topI:0, topT:0, flushAt:0, flushing:false, pad:false};
+
+function recValidMap(m){
+  if (!m || typeof m !== 'object') return false;
+  return REC_ACTS.every(function(a){ var x = m[a]; return x && ((typeof x.b === 'number' && x.b >= 0) || (typeof x.a === 'number' && (x.s === 1 || x.s === -1))); });
+}
+function recPad(){
+  var g; try{ g = navigator.getGamepads ? navigator.getGamepads() : []; }catch(e){ g = []; }
+  for (var i = 0; i < g.length; i++) if (g[i] && g[i].connected !== false) return g[i];
+  return null;
+}
+function recRead(p, m){
+  if (m.b != null){ var b = p.buttons[m.b]; return !!(b && (b.pressed || b.value > 0.5)); }
+  var v = p.axes[m.a]; return typeof v === 'number' && v * m.s > 0.5;
+}
+function recInPlay(){ return overlay.hidden && !RECK.att && !RECK.cfg; }
+
+/* ---- Acciones: da igual que vengan del mando o del teclado ---- */
+function recAct(a, rep){
+  RECK.last = Date.now(); unlock();
+  if (RECK.cfg) return;
+  if (RECK.att){ if (!rep) recAttract(false); return; }
+  if (RECK.ini){ recIniAct(a, rep); return; }
+  if (overlay.hidden){
+    if (a === 'pausa'){ if (!rep) togglePause(); return; }
+    if (G.state !== 'playing' || !G.piece) return;
+    if (a === 'left') move(-1);
+    else if (a === 'right') move(1);
+    else if (a === 'down'){ if (!G.softDrop){ G.softDrop = true; G.dropAcc = 1e9; } }
+    else if (rep) return;
+    else if (a === 'soltar') hardDrop();
+    else if (a === 'dividir') split();
+    else if (a === 'guardar') holdPiece();
+    return;                                   /* 'up': nada. En la máquina no hay «equivalente» */
+  }
+  recMenu(a, rep);
+}
+function recRelease(a){ if (a === 'down') G.softDrop = false; }
+
+/* ---- Menús con palanca: foco propio, movimiento por cercanía ---- */
+function recRing(el){ return (el && el.tagName === 'INPUT' && el.closest('label')) || el; }
+/* v2.10: lo que está dentro de un <details> cerrado no cuenta (Chromium le da tamaño aunque no se vea) */
+function recShown(el){ for (var d = el.parentElement && el.parentElement.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')){ if (!d.open && !(el.tagName === 'SUMMARY' && el.parentNode === d)) return false; } return true; }
+function recEls(){
+  var p = curPanel ? $(curPanel) : null; if (!p) return [];
+  return Array.prototype.filter.call(p.querySelectorAll('button,summary,input[type=checkbox],select'), function(el){ return !el.disabled && el.getClientRects().length > 0 && recShown(el); });
+}
+function recFocus(el){
+  if (RECK.foc === el) return;
+  if (RECK.foc) recRing(RECK.foc).classList.remove('rfoc');
+  RECK.foc = el || null;
+  if (el){ var r = recRing(el); r.classList.add('rfoc'); try{ r.scrollIntoView({block:'nearest'}); }catch(e){} }
+}
+function recDefault(els){
+  var p = $(curPanel), el = null;
+  if (curPanel === 'ovOver' && !$('btnEasy').hidden) el = $('btnEasy');
+  if (!el && REC_FIRST[curPanel]) el = $(REC_FIRST[curPanel]);
+  if (!el || els.indexOf(el) < 0) el = p.querySelector('.ccard.on') || p.querySelector('.stg.next');
+  if (!el || els.indexOf(el) < 0) el = p.querySelector('.big-btn:not([hidden])');
+  if (!el || els.indexOf(el) < 0) el = els[0] || null;
+  return el;
+}
+function recSync(){
+  if (RECK.att || RECK.cfg || RECK.ini || overlay.hidden){ recFocus(null); RECK.panel = null; return; }
+  var els = recEls();
+  if (curPanel === 'ovMenu' && RK.alias){ RK.alias = ''; store('alias', ''); renderEvento(); }
+  if (RECK.panel !== curPanel || !RECK.foc || els.indexOf(RECK.foc) < 0){ RECK.panel = curPanel; recFocus(null); recFocus(recDefault(els)); }
+}
+function recMove(dir){
+  var els = recEls(), cur = RECK.foc; if (!els.length) return;
+  if (!cur || els.indexOf(cur) < 0){ recFocus(recDefault(els)); return; }
+  if (cur.tagName === 'SELECT' && (dir === 'left' || dir === 'right')){
+    var n = cur.options.length, i = cur.selectedIndex + (dir === 'right' ? 1 : -1);
+    if (i >= 0 && i < n){ cur.selectedIndex = i; cur.dispatchEvent(new Event('change', {bubbles:true})); sfxSwap(); }
+    return;
+  }
+  var r = recRing(cur).getBoundingClientRect(), cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, best = null, bs = 1e12;
+  els.forEach(function(el){
+    if (el === cur) return;
+    var q = recRing(el).getBoundingClientRect(), x = (q.left + q.right) / 2, y = (q.top + q.bottom) / 2, dx = x - cx, dy = y - cy, sc;
+    var sameRow = Math.abs(dy) < Math.max(4, Math.min(r.height, q.height) * 0.5);
+    if (dir === 'up' || dir === 'down'){
+      if (sameRow || (dir === 'down' ? dy <= 0 : dy >= 0)) return;
+      var gap = Math.max(0, Math.max(q.left - r.right, r.left - q.right));
+      sc = Math.abs(dy) + 3 * gap + 0.05 * Math.abs(dx);
+    } else {
+      if (!sameRow || (dir === 'right' ? dx <= 0 : dx >= 0)) return;
+      sc = Math.abs(dx);
+    }
+    if (sc < bs){ bs = sc; best = el; }
+  });
+  if (best){ recFocus(best); sfxLock(); return; }
+  /* v2.10 (máquina): sin nada más abajo o arriba, se desplaza el panel (p. ej. la lista de Logros) */
+  if (dir === 'up' || dir === 'down'){
+    var pn = $(curPanel);
+    if (pn && pn.scrollHeight > pn.clientHeight + 2) pn.scrollBy({top:(dir === 'down' ? 1 : -1) * Math.round(pn.clientHeight * 0.4), behavior:'smooth'});
+  }
+}
+function recMenu(a, rep){
+  if (a === 'up' || a === 'down' || a === 'left' || a === 'right'){ recMove(a); return; }
+  if (rep) return;
+  if (a === 'soltar'){
+    var el = RECK.foc; if (!el || recEls().indexOf(el) < 0) return;
+    if (el.tagName === 'SUMMARY'){ var dt = el.parentNode; dt.open = !dt.open; sfxSwap(); if (dt.open) setTimeout(function(){ try{ dt.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){} }, 60); }
+    else if (el.tagName === 'SELECT'){ recMove('right'); }
+    else el.click();
+    return;
+  }
+  if (a === 'pausa' || a === 'dividir'){   /* v2.10 (máquina): el amarillo también es «atrás» en los menús */
+    if (curPanel === 'ovIntro'){ toMenu(); return; }
+    var b = REC_BACK[curPanel] && $(REC_BACK[curPanel]); if (b) b.click();
+  }
+}
+
+/* ---- Fin de partida: tres iniciales con la palanca ---- */
+function recPreOver(){ RK.alias = ''; store('alias', ''); try{ $('rkAlias').value = ''; }catch(e){} }
+function recOver(){
+  var tip = $('ovTip'); if (!tip.hidden) tip.textContent = tip.textContent.replace(' o cámbiala con EQUIVALENTE (⇄)', '');
+  if ($('ovUp').hidden){ RECK.ini = null; $('recIni').hidden = true; return; }
+  RECK.ini = {pos:0, l:[0, 0, 0]}; $('recIni').hidden = false;
+  var uh = $('upHint'); uh.style.color = ''; uh.textContent = 'Palanca arriba y abajo: cambia la letra. SOLTAR: siguiente. PAUSA: no entrar.';
+  recIniDraw();
+}
+function recIniDraw(){
+  var I = RECK.ini; if (!I) return;
+  Array.prototype.forEach.call($('recIni').querySelectorAll('.ri-l span'), function(sp, i){ sp.textContent = REC_ABC.charAt(I.l[i]); sp.className = i === I.pos ? 'on' : ''; });
+}
+function recIniEnd(){ RECK.ini = null; $('recIni').hidden = true; }
+function recIniAct(a, rep){
+  var I = RECK.ini, n = REC_ABC.length;
+  if (curPanel !== 'ovOver' || overlay.hidden){ recIniEnd(); return; }
+  if (a === 'up' || a === 'down'){ I.l[I.pos] = (I.l[I.pos] + (a === 'up' ? 1 : n - 1)) % n; sfxLock(); recIniDraw(); return; }
+  if (rep) return;
+  if (a === 'left'){ if (I.pos > 0) I.pos--; recIniDraw(); return; }
+  if (a === 'pausa'){ recIniEnd(); $('ovUp').hidden = true; return; }
+  if (a === 'right' || a === 'soltar'){
+    if (I.pos < 2){ I.pos++; sfxSwap(); recIniDraw(); return; }
+    if (a === 'right') return;
+    var al = I.l.map(function(i){ return REC_ABC.charAt(i); }).join('');
+    if (aliasBad(al) || REC_NO.indexOf(al) >= 0){ var uh = $('upHint'); uh.textContent = 'Esas iniciales no valen. Prueba con otras.'; uh.style.color = 'var(--warn)'; I.pos = 0; sfxNo(); recIniDraw(); return; }
+    $('upAlias').value = al; recIniEnd(); $('btnUp').click();
+  }
+}
+
+/* ---- Sin red: cola de marcas y partidas ---- */
+function recQ(){ var q = load('recq', []); return Array.isArray(q) ? q : []; }
+function recQueue(it){ var q = recQ(); if (q.length >= 400) q.shift(); q.push(it); store('recq', q); }
+function recFlush(){
+  RECK.flushAt = Date.now();
+  if (RECK.flushing || !RANK_URL) return;
+  var q = recQ(); if (!q.length) return;
+  var it = q[0]; RECK.flushing = true;
+  function done(ok){
+    RECK.flushing = false; if (!ok) return;
+    var q2 = recQ(); if (q2.length && JSON.stringify(q2[0]) === JSON.stringify(it)){ q2.shift(); store('recq', q2); }
+    if (q2.length) setTimeout(recFlush, 1200);
+  }
+  try{
+    if (it.u) fetch(it.u + '&_=' + Date.now(), {credentials:'omit', cache:'no-store'}).then(function(){ done(true); }, function(){ done(false); });
+    else if (it.p) rankCall(it.p, function(err){ done(err !== 'net'); });
+    else done(true);
+  }catch(e){ RECK.flushing = false; }
+}
+
+/* ---- Reposo: pantalla de «Pulsa SOLTAR para jugar» ---- */
+function recReset(){
+  /* cada jugador nuevo encuentra la máquina como el primero: ayudas puestas, 2/4 Suave, sin curso ni alias, con la introducción */
+  Object.keys(AID_IDS).forEach(function(k){ A[k] = true; $(AID_IDS[k]).checked = true; }); store('aids', A); G.savedAids = null;
+  G.startLevel = 0; store('level', 0); store('diff', 'suave'); G.diff = userDiff(); store('curso', -1); store('reto', -1);
+  store('intro', 0); store('tuto', 0); store('save', null); RK.alias = ''; store('alias', '');
+  G.auto = true; store('auto', true); $('optAuto').checked = true;
+  if (G.muted) setMute(false);
+  buildSegs(); markCursos(-1);
+}
+function recAttract(on){
+  var el = $('recAtt');
+  if (!on){ RECK.att = false; el.hidden = true; RECK.last = Date.now(); RECK.panel = null; return; }
+  recReset(); toMenu(); RECK.att = true; RECK.ini = null; el.hidden = false; RECK.topT = 0;
+  if (Date.now() - RECK.topAt > REC_IDLE.top || !RECK.topAt){
+    RECK.topAt = Date.now();
+    RETOS.forEach(function(R, i){ rankCall({g:grupoActual(), t:tableKey(true, i)}, function(err, d){ if (!err && d) RECK.tops[i] = {day:today(), top:d.top || []}; }); });
+  }
+  UPD.at = 0; checkVersion(false);
+}
+function recAttTick(t){
+  if (!$('updBox').hidden && UPD.v && load('updTried', '') !== UPD.v){ $('btnUpd').click(); return; }
+  if (t < RECK.topT) return;
+  RECK.topT = t + 9000; RECK.topI = (RECK.topI + 1) % RETOS.length;
+  var d = RECK.tops[RECK.topI], list = $('recTop');
+  $('recTopT').textContent = (eventoActivo() ? EVENTO.nombre : 'Reto del día') + ' · ' + RETOS[RECK.topI].label;
+  if (d && d.day === today() && d.top.length) renderTop(list, d.top.slice(0, 5));
+  else topMsg(list, d && d.day === today() ? 'Nadie ha subido marca hoy. Sé el primero.' : 'Juega el Reto del día y entra en la clasificación.');
+}
+
+/* ---- Pantalla oculta de asignar mandos (F2 o &mandos=1) ---- */
+function recCfgOpen(){
+  RECK.cfg = {i:0, map:{}, wait:true, done:0}; $('recCfg').hidden = false; recCfgDraw();
+}
+function recCfgDraw(){
+  var C = RECK.cfg; if (!C) return;
+  $('recCfgN').textContent = C.done ? 'Guardado' : 'Paso ' + (C.i + 1) + ' de ' + REC_ACTS.length;
+  $('recCfgW').textContent = C.done ? '¡Listo!' : REC_NOM[REC_ACTS[C.i]];
+  $('recCfgP').textContent = C.done ? 'Los mandos quedan guardados en esta máquina.' : (recPad() ? 'Mueve la palanca o pulsa el botón y suéltalo.' : 'No se ve ningún mando. Pulsa cualquier botón de la máquina para despertarlo.');
+}
+function recCfgClose(){ RECK.cfg = null; $('recCfg').hidden = true; RECK.prev = {}; RECK.last = Date.now(); }
+function recCfgTick(p, t){
+  var C = RECK.cfg;
+  if (C.done){ if (t > C.done) recCfgClose(); return; }
+  if (!p){ recCfgDraw(); return; }
+  var hit = null, i;
+  for (i = 0; i < p.buttons.length && !hit; i++) if (p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > 0.5)) hit = {b:i};
+  for (i = 0; i < p.axes.length && !hit; i++) if (Math.abs(p.axes[i]) > 0.6 && Math.abs(p.axes[i]) <= 1.01) hit = {a:i, s:p.axes[i] > 0 ? 1 : -1};
+  if (C.wait){ if (!hit) C.wait = false; recCfgDraw(); return; }       /* espera a que todo esté suelto */
+  if (!hit) return;
+  C.map[REC_ACTS[C.i]] = hit; C.i++; C.wait = true; sfxSwap();
+  if (C.i >= REC_ACTS.length){ if (recValidMap(C.map)){ RECK.map = C.map; store('padmap', C.map); } C.done = t + 1600; }
+  recCfgDraw();
+}
+
+/* ---- Bucle del mando y del reposo ---- */
+function recLoop(t){
+  requestAnimationFrame(recLoop);
+  var p = recPad(), m = RECK.map, play = recInPlay(), now = {}, any = false;
+  if (p && !RECK.pad){ RECK.pad = true; RECK.prev = {}; }
+  if (!p) RECK.pad = false;
+  if (RECK.cfg){ recCfgTick(p, t); return; }
+  if (p){
+    REC_ACTS.forEach(function(a){
+      var v = recRead(p, m[a]), dir = a === 'up' || a === 'down' || a === 'left' || a === 'right';
+      if (v !== !!RECK.prev[a]){ if (t - (RECK.edge[a] || 0) < 25){ v = !!RECK.prev[a]; } else RECK.edge[a] = t; }   /* antirrebote */
+      now[a] = v; if (v) any = true;
+      if (v && !RECK.prev[a]){ recAct(a, false); RECK.rep[a] = t + (play ? 170 : 380); }
+      else if (v && RECK.prev[a] && dir && t >= RECK.rep[a] && (!play || a === 'left' || a === 'right')){ recAct(a, true); RECK.rep[a] = t + (play ? 60 : 150); }
+      else if (!v && RECK.prev[a]) recRelease(a);
+    });
+    if (now.pausa && now.guardar){ if (!RECK.combo) RECK.combo = t; else if (t - RECK.combo > 3000){ RECK.combo = 0; location.reload(); return; } } else RECK.combo = 0;
+    RECK.prev = now; if (any) RECK.last = Date.now();
+  }
+  recSync();
+  if (RECK.ini){ var um = $('upMsg'); if (um.textContent.indexOf('un alias') >= 0) um.textContent = um.textContent.replace('un alias', 'tus iniciales'); }
+  var sb = $('recSplit'), tx = $('splitBadge').textContent; if (sb.textContent !== tx) sb.textContent = tx;
+  var idle = Date.now() - RECK.last;
+  if (RECK.att){ recAttTick(t); }
+  else if (!overlay.hidden){
+    if (curPanel === 'ovOver' || curPanel === 'ovWin'){ if (idle > REC_IDLE.over){ recIniEnd(); toMenu(); RECK.last = Date.now(); } }
+    else if (curPanel === 'ovPause'){ if (idle > REC_IDLE.pause){ toMenu(); RECK.last = Date.now(); } }
+    else if (curPanel !== 'ovLevel' && idle > REC_IDLE.menu) recAttract(true);
+  }
+  if (Date.now() - RECK.flushAt > REC_IDLE.flush) recFlush();
+}
+function recZoom(){
+  /* monitor en vertical (1080 × 1920): se amplía todo para que se lea a un brazo de distancia */
+  var z = Math.max(1, Math.min(window.innerWidth / 540, window.innerHeight / 900));
+  document.body.style.zoom = z > 1.05 ? String(Math.round(z * 100) / 100) : '';
+}
+function recBoot(){
+  document.documentElement.classList.add('rec');
+  window.TRrec = {K:RECK, IDLE:REC_IDLE, flush:recFlush, q:recQ, attract:recAttract};
+  RECK.map = load('padmap', null); if (!recValidMap(RECK.map)) RECK.map = REC_DEF;
+  recZoom(); layout();
+  window.addEventListener('resize', function(){ recZoom(); layout(); });
+  /* El teclado hace lo mismo que el mando (sirve para probar sin la placa). Se atiende antes que las teclas normales del juego. */
+  var KEYS = {ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', Enter:'soltar', ' ':'soltar', d:'dividir', D:'dividir', c:'guardar', C:'guardar', Escape:'pausa', p:'pausa', P:'pausa'};
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'F2'){ e.preventDefault(); e.stopPropagation(); if (RECK.cfg) recCfgClose(); else recCfgOpen(); return; }
+    if (RECK.cfg){
+      if (e.key === 'Escape') recCfgClose();
+      else if (e.key === 'r' || e.key === 'R'){ RECK.map = REC_DEF; store('padmap', null); recCfgClose(); }
+      e.preventDefault(); e.stopPropagation(); return;
+    }
+    var a = KEYS[e.key]; if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    var dir = a === 'up' || a === 'down' || a === 'left' || a === 'right';
+    if (e.repeat && (!dir || (recInPlay() && a !== 'left' && a !== 'right'))) return;
+    recAct(a, !!e.repeat);
+  }, true);
+  document.addEventListener('keyup', function(e){ var a = KEYS[e.key]; if (a) recRelease(a); }, true);
+  document.addEventListener('pointerdown', function(){ RECK.last = Date.now(); if (RECK.att) recAttract(false); }, true);
+  document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  window.addEventListener('online', function(){ setTimeout(recFlush, 2000); });
+  try{ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
+  try{ if (/[?&]mandos=1(?:[&#]|$)/.test(location.search || '')) recCfgOpen(); }catch(e){}
+  setTimeout(recFlush, 4000);
+  requestAnimationFrame(recLoop);
+}
+
 function boot(data){
   try{ if (!document.documentElement.lang) document.documentElement.lang = 'es'; }catch(e){}
   buildSegs(); buildCursos();
@@ -2529,6 +2903,7 @@ function boot(data){
   if (load('mig23', 0) !== 1){ var ci = load('curso', -1); if (ci >= 2 && CURSOS[ci]) applyCurso(ci); store('mig23', 1); }
   $('verTxt').textContent = VERSION + (READ_BPM ? ' · tempo ' + READ_BPM : '');
   if (!restore(data)) toMenu(true);
+  if (REC) recBoot();
   requestAnimationFrame(loop);
   setTimeout(function(){ checkVersion(true); }, 800);
 }
