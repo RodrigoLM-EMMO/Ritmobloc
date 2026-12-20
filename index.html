@@ -477,7 +477,7 @@ html.rec #recBar{display:flex;flex-wrap:wrap;justify-content:center;align-items:
     <details class="more" id="achBox"><summary><span id="achTitle">Logros</span></summary><div class="in">
     <div class="achs" id="achList"></div>
     </div></details>
-    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.10</span></div>
+    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.10.1</span></div>
     <div class="social">
       <a href="https://www.instagram.com/ritmobloc/" target="_blank" rel="noopener" aria-label="Ritmobloc en Instagram" id="lnkIg"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a>
       <a href="https://www.tiktok.com/@ritmobloc" target="_blank" rel="noopener" aria-label="Ritmobloc en TikTok" id="lnkTt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14 3h3c.3 2.2 1.7 3.6 4 4v3c-1.6 0-3-.5-4-1.2V15a6 6 0 1 1-6-6v3.1a3 3 0 1 0 3 2.9V3z" fill="currentColor"/></svg></a>
@@ -656,7 +656,7 @@ html.rec #recBar{display:flex;flex-wrap:wrap;justify-content:center;align-items:
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
-var VERSION = '2.10';   /* subir junto con version.json en cada publicación */
+var VERSION = '2.10.1';   /* subir junto con version.json en cada publicación */
 
 /* ============================================================
    CONFIGURACIÓN DEL AULA (editable)
@@ -2809,11 +2809,35 @@ function recCfgDraw(){
   var C = RECK.cfg; if (!C) return;
   $('recCfgN').textContent = C.done ? 'Guardado' : 'Paso ' + (C.i + 1) + ' de ' + REC_ACTS.length;
   $('recCfgW').textContent = C.done ? '¡Listo!' : REC_NOM[REC_ACTS[C.i]];
-  $('recCfgP').textContent = C.done ? 'Los mandos quedan guardados en esta máquina.' : (recPad() ? 'Mueve la palanca o pulsa el botón y suéltalo.' : 'No se ve ningún mando. Pulsa cualquier botón de la máquina para despertarlo.');
+  $('recCfgP').textContent = C.done ? 'Los mandos quedan guardados en esta máquina. Código de estos mandos: ' + recMapCode(RECK.map) + ' (pulsa Esc para salir)' : (recPad() ? 'Mueve la palanca o pulsa el botón y suéltalo.' : 'No se ve ningún mando. Pulsa cualquier botón de la máquina para despertarlo.');
+}
+/* Mapa de mandos como texto corto, en el orden de REC_ACTS: eje «a0p» (eje 0, positivo) o «a0n»; botón «b11». Ej.: a0p.a0n.a1n.a1p.b11.b10.b9.b8 */
+function recMapCode(m){ return REC_ACTS.map(function(a){ var x = m[a]; return x.b != null ? 'b' + x.b : 'a' + x.a + (x.s > 0 ? 'p' : 'n'); }).join('.'); }
+function recMapParse(str){
+  var p = String(str || '').toLowerCase().split('.'), m = {}; if (p.length !== REC_ACTS.length) return null;
+  for (var i = 0; i < p.length; i++){ var r = /^(?:b(\d{1,2})|a(\d)([pn]))$/.exec(p[i]); if (!r) return null; m[REC_ACTS[i]] = r[1] != null ? {b:parseInt(r[1], 10)} : {a:parseInt(r[2], 10), s:r[3] === 'p' ? 1 : -1}; }
+  return recValidMap(m) ? m : null;
+}
+/* Mapa de fábrica: en Linux (la máquina, mini PC con Chromium) la placa Zero Delay da los ejes de la palanca cambiados respecto al Mac.
+   Valores leídos de la propia máquina el 20-12-2026. */
+function recFab(){
+  var ua = ''; try{ ua = (navigator.userAgent || '') + ' ' + (navigator.platform || ''); }catch(e){}
+  return (/linux/i.test(ua) && !/android/i.test(ua)) ? recMapParse('a1n.a1p.a0n.a0p.b11.b10.b9.b8') : REC_DEF;
+}
+/* Diagnóstico en la pantalla de F2: qué mando ve el navegador, de dónde sale el mapa en uso y qué llega en este instante. */
+function recDiag(p){
+  var el = $('recCfgD'); if (!el){ el = document.createElement('p'); el.id = 'recCfgD'; el.style.cssText = 'font:12px ui-monospace,Menlo,monospace;word-break:break-all;opacity:.8'; $('recCfg').appendChild(el); }
+  var tx = 'Mapa en uso: ' + (RECK.src || '?') + ' · ' + recMapCode(RECK.map) + ' · guardado: ' + (function(){ var g = load('padmap', null); return recValidMap(g) ? recMapCode(g) : 'nada'; })();
+  if (p){
+    var ax = [], bt = [], i; for (i = 0; i < p.axes.length; i++) ax.push(i + ':' + (Math.round(p.axes[i] * 10) / 10));
+    for (i = 0; i < p.buttons.length; i++) if (p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > 0.5)) bt.push(i);
+    tx += ' · mando: ' + String(p.id).slice(0, 60) + ' [' + (p.mapping || 'sin mapping') + '] · ejes ' + ax.join(' ') + ' · botones ' + (bt.join(',') || '-');
+  } else tx += ' · mando: no se ve ninguno';
+  if (el.textContent !== tx) el.textContent = tx;
 }
 function recCfgClose(){ RECK.cfg = null; $('recCfg').hidden = true; RECK.prev = {}; RECK.last = Date.now(); }
 function recCfgTick(p, t){
-  var C = RECK.cfg;
+  var C = RECK.cfg; recDiag(p);
   if (C.done){ if (t > C.done) recCfgClose(); return; }
   if (!p){ recCfgDraw(); return; }
   var hit = null, i;
@@ -2822,7 +2846,7 @@ function recCfgTick(p, t){
   if (C.wait){ if (!hit) C.wait = false; recCfgDraw(); return; }       /* espera a que todo esté suelto */
   if (!hit) return;
   C.map[REC_ACTS[C.i]] = hit; C.i++; C.wait = true; sfxSwap();
-  if (C.i >= REC_ACTS.length){ if (recValidMap(C.map)){ RECK.map = C.map; store('padmap', C.map); } C.done = t + 1600; }
+  if (C.i >= REC_ACTS.length){ if (recValidMap(C.map)){ RECK.map = C.map; RECK.src = 'guardado con F2'; store('padmap', C.map); } C.done = t + 60000; }
   recCfgDraw();
 }
 
@@ -2865,7 +2889,10 @@ function recZoom(){
 function recBoot(){
   document.documentElement.classList.add('rec');
   window.TRrec = {K:RECK, IDLE:REC_IDLE, flush:recFlush, q:recQ, attract:recAttract};
-  RECK.map = load('padmap', null); if (!recValidMap(RECK.map)) RECK.map = REC_DEF;
+  /* Orden: lo asignado con F2 en esta máquina; si no hay nada guardado, el código de la dirección (&pad=); si tampoco, el de fábrica de este sistema. */
+  var padUrl = null; try{ var pm = /[?&]pad=([a-z0-9.]+)(?:[&#]|$)/i.exec(location.search || ''); if (pm){ padUrl = recMapParse(pm[1]); if (padUrl) sessionStorage.setItem('tr.pad', pm[1]); } else padUrl = recMapParse(sessionStorage.getItem('tr.pad')); }catch(e){}
+  RECK.map = load('padmap', null); RECK.src = 'guardado con F2';
+  if (!recValidMap(RECK.map)){ RECK.map = padUrl || recFab(); RECK.src = padUrl ? 'de la dirección' : 'de fábrica'; }
   recZoom(); layout();
   window.addEventListener('resize', function(){ recZoom(); layout(); });
   /* El teclado hace lo mismo que el mando (sirve para probar sin la placa). Se atiende antes que las teclas normales del juego. */
@@ -2874,7 +2901,7 @@ function recBoot(){
     if (e.key === 'F2'){ e.preventDefault(); e.stopPropagation(); if (RECK.cfg) recCfgClose(); else recCfgOpen(); return; }
     if (RECK.cfg){
       if (e.key === 'Escape') recCfgClose();
-      else if (e.key === 'r' || e.key === 'R'){ RECK.map = REC_DEF; store('padmap', null); recCfgClose(); }
+      else if (e.key === 'r' || e.key === 'R'){ RECK.map = recFab(); RECK.src = 'de fábrica'; store('padmap', null); recCfgClose(); }
       e.preventDefault(); e.stopPropagation(); return;
     }
     var a = KEYS[e.key]; if (!a) return;
