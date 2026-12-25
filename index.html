@@ -525,7 +525,7 @@ html.rec #recBar{display:flex;flex-wrap:wrap;justify-content:center;align-items:
     <details class="more" id="achBox"><summary><span id="achTitle">Logros</span></summary><div class="in">
     <div class="achs" id="achList"></div>
     </div></details>
-    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.11.5</span><span class="legal"><br><a href="/bases/#privacidad" target="_blank" rel="noopener">Privacidad</a></span></div>
+    <div class="foot"><b>© 2026 Rodrigo Rodríguez</b> · Todos los derechos reservados · v<span id="verTxt">2.11.6</span><span class="legal"><br><a href="/bases/#privacidad" target="_blank" rel="noopener">Privacidad</a></span></div>
     <div class="social">
       <a href="https://www.instagram.com/ritmobloc/" target="_blank" rel="noopener" aria-label="Ritmobloc en Instagram" id="lnkIg"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a>
       <a href="https://www.tiktok.com/@ritmobloc" target="_blank" rel="noopener" aria-label="Ritmobloc en TikTok" id="lnkTt"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14 3h3c.3 2.2 1.7 3.6 4 4v3c-1.6 0-3-.5-4-1.2V15a6 6 0 1 1-6-6v3.1a3 3 0 1 0 3 2.9V3z" fill="currentColor"/></svg></a>
@@ -708,7 +708,7 @@ html.rec #recBar{display:flex;flex-wrap:wrap;justify-content:center;align-items:
 (function(){
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
-var VERSION = '2.11.5';   /* subir junto con version.json en cada publicación */
+var VERSION = '2.11.6';   /* subir junto con version.json en cada publicación */
 
 /* ============================================================
    CONFIGURACIÓN DEL AULA (editable)
@@ -770,7 +770,7 @@ KIND_ORDER.forEach(function(id){ var k = KINDS[id]; k.notes = k.notes || []; k.r
 
 /* Niveles. semis = semicorcheas por compás; cell = semicorcheas por casilla (2 = casilla corchea, 1 = casilla semicorchea);
    beats = pulsos en semicorcheas; eighth = duración de la corchea al sonar (s); speed = ms por caída al empezar; pool = pesos. */
-var SEMI_POOL = {se:7, sse:4, co:12, sco:4, coco:14, ne:14, sne:5, chocolate:13, elprimo:9, mickey:9, xcolate:4, bl:5};
+var SEMI_POOL = {se:7, sse:4, co:12, sco:4, coco:14, ne:14, sne:5, chocolate:13, elprimo:9, mickey:9, xcolate:4, bl:5, sese:5};
 var LEVELS = [
   {id:'2/4', semis:8,  beats:[4,4],       cell:2, eighth:0.375, speed:950, pool:{co:16, ne:34, coco:28, bl:10, sne:8, sco:4}},
   {id:'3/4', semis:12, beats:[4,4,4],     cell:2, eighth:0.375, speed:900, pool:{co:16, ne:32, coco:26, bl:14, sne:8, sco:4}},
@@ -780,7 +780,7 @@ var LEVELS = [
   {id:'3/4 ♬', meter:'3/4', sub:'semicorcheas', semis:12, beats:[4,4,4],   cell:1, eighth:0.375, speed:880, pool:merge(SEMI_POOL, {bl:7})},
   {id:'4/4 ♬', meter:'4/4', sub:'semicorcheas', semis:16, beats:[4,4,4,4], cell:1, eighth:0.375, speed:860, pool:merge(SEMI_POOL, {bl:8, re:4, sbl:2})},
   {id:'Puntillos', meter:'4/4', sub:'puntillos', semis:16, beats:[4,4,4,4], cell:1, eighth:0.375, speed:840,
-    pool:{se:6, sse:3, co:10, sco:3, coco:10, ne:12, sne:4, chote:16, nep:12, snep:3, chocolate:8, elprimo:6, mickey:6, bl:6, blp:4, re:2}},
+    pool:{se:6, sse:3, co:10, sco:3, coco:10, ne:12, sne:4, chote:16, nep:12, snep:3, chocolate:8, elprimo:6, mickey:6, bl:6, blp:4, re:2, sese:4}},
   /* Fracciones (v2.11): además de las figuras de un pulso caen trozos de medio y de tres cuartos de pulso. Pesos, velocidad y gPlus
      (piezas de más entre compases a completar) ajustados con el simulador para que cueste lo mismo que Puntillos. */
   {id:'Fracciones', meter:'4/4', sub:'4/4 con piezas sueltas', semis:16, beats:[4,4,4,4], cell:1, eighth:0.375, speed:880, frac:true, gPlus:3,
@@ -803,19 +803,19 @@ function allowedKind(kind){
   var k = KINDS[kind]; if (!k) return false;
   if (k.semi && G.level.cell !== 1) return false;
   if (k.compoundOnly && !G.level.compound) return false;
-  if (k.fr && !G.level.frac) return false;   /* piezas sueltas: solo en el nivel Fracciones */
+  if (k.fr && G.level.cell !== 1) return false;   /* piezas sueltas: en los compases con semicorcheas (fuera de Fracciones salen al dividir; el grupo de dos semicorcheas también cae solo) */
   if (k.tre && !G.level.tre) return false;   /* v2.11: el tresillo solo sale en los niveles que lo piden */
   return true;
 }
 function equivGroup(kind){
   var len = KINDS[kind].len;
-  return KIND_ORDER.filter(function(k){ return KINDS[k].len === len && allowedKind(k); });
+  return KIND_ORDER.filter(function(k){ return KINDS[k].len === len && allowedKind(k) && (k === kind || !KINDS[k].fr || G.level.pool[k]); });   /* «equivalente» solo ofrece piezas sueltas que caen en este compás */
 }
 function splitOf(kind){
   var m = {re:['bl','bl'], sre:['sbl','sbl'], bl:['ne','ne'], sbl:['sne','sne'], ne:['co','co'], coco:['co','co'], sne:['sco','sco'],
            nep:['ne','co'], snep:['sne','sco'], cococo:['coco','co'], blp: G.level.compound ? ['nep','nep'] : ['bl','ne']};
-  if (G.level.cell === 1){ m.co = ['se','se']; m.sco = ['sse','sse']; }
-  if (G.level.frac){ m.chocolate = ['sese','sese']; m.elprimo = ['co','sese']; m.mickey = ['sese','co']; m.xcolate = ['sse','sesese']; m.chote = ['cop','se']; m.sese = ['se','se']; m.sesese = ['sese','se']; }
+  /* v2.11.6: en todos los compases con semicorcheas, chocolate = 2 semis + 2 semis; el primo = corchea + 2 semis; Mickey = 2 semis + corchea; sh-colate = silencio + 3 semis; cho-te = corchea con puntillo + semi */
+  if (G.level.cell === 1){ m.co = ['se','se']; m.sco = ['sse','sse']; m.chocolate = ['sese','sese']; m.elprimo = ['co','sese']; m.mickey = ['sese','co']; m.sese = ['se','se']; m.xcolate = ['sse','sesese']; m.chote = ['cop','se']; m.sesese = ['sese','se']; }
   return m[kind] || null;
 }
 /* Azar: normal en partida libre; con semilla (fecha + compás + dificultad) en el reto del día,
@@ -2535,7 +2535,7 @@ function openRetos(){ syncRk(); buildRetos(); showOverlay('ovReto'); }
 function stageSetup(n){
   var st = STAGES[n - 1]; if (!st) return false;
   G.adv = n; G.levelIndex = st.lv;
-  var L = merge(LEVELS[st.lv], {}); if (st.pool) L.pool = st.pool; G.level = L;
+  var L = merge(LEVELS[st.lv], {}); if (L.pool.sese && !L.frac){ L.pool = merge(L.pool, {}); delete L.pool.sese; } if (st.pool) L.pool = st.pool; G.level = L;
   G.diff = {id:'aventura', label:'Aventura', desc:'', speedMul:st.speed, garbageEvery:st.g || 0, splits:st.splits || 99, recharge:st.rech || 0, longBias:st.lb || 1, mult:1.5};
   if (!G.savedAids) G.savedAids = merge(A, {});
   Object.keys(AID_IDS).forEach(function(k){ A[k] = (st.aids && typeof st.aids[k] === 'boolean') ? st.aids[k] : true; });
